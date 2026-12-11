@@ -1,0 +1,66 @@
+---
+name: z-circuit-breakers
+description: Apply the 4 Permanent Anti-Drag Circuit Breakers and 7-Rung Enforcement Ladder before approving any new doc, CI gate, workflow rule, or multi-head PR iteration.
+---
+
+# z-circuit-breakers: Anti-Drag & Enforcement Gatekeeper
+
+Quality brakes without waste brakes create infinite drag loops. Run this checklist before adding any new prose rule, CI check, workflow, or pushing another commit onto a stalled PR.
+
+## Pre-Check: The 7-Rung Enforcement Ladder & Replace-Never-Stack Law
+
+Before adding ANY new doc, memory note, CI gate, or workflow rule, answer two questions:
+
+1. **What is the lowest rung that can enforce this?**
+   - **Rung 1 - Structure:** Make the wrong thing impossible by architecture or single UI/data door.
+   - **Rung 2 - Database & Types:** Postgres constraints, RLS policies, strict compile-time types.
+   - **Rung 3 - Check, Lint, or Hook:** Fail-closed pre-tool hook or fast lint naming the exact fix.
+   - **Rung 4 - Real-Backend Test:** Seeded E2E test against a real DB (no mocks as sole proof).
+   - **Rung 5 - Deterministic Script:** Single-command `$0`-token state reader or JSON generator.
+   - **Rung 6 - On-Demand Skill:** Named procedure loaded only when needed.
+   - **Rung 7 - Prose (Last Resort):** Taste and judgment only, under a strict `<= 40 KB` always-loaded cap.
+   - *Rule:* Reject any proposal to add a mechanical rule to prose (`CLAUDE.md` / `AGENTS.md` / `GEMINI.md`) if Rungs 1-5 can hold it.
+2. **What gets deleted?** (*Replace, Never Stack*)
+   - Every new check, workflow, script, or doc section MUST name what older check, workflow, or prose paragraph it replaces and deletes in the same PR.
+
+## The 4 Permanent Anti-Drag Circuit Breakers
+
+### Circuit Breaker 1: 2-Head / 90-Minute Hard Stop
+- **Trigger:** Any PR reaches **Head #3** (third push/iteration cycle) OR waits **90 cumulative minutes** across CI and review gates.
+- **Mandatory Action:** Stop autonomous re-iteration immediately. Do NOT silently push Heads #4 through #9.
+- **Escalate with a 3-option Kill-the-Drag decision box:**
+  1. **Split:** Move the edge case or cosmetic failure to a P2 follow-up PR and merge the core change.
+  2. **Simplify:** Replace brittle dynamic JS/layout logic with plain CSS or simpler deterministic code.
+  3. **Carry:** If the failure is unrelated or cosmetic, carry unchanged approvals and proceed.
+
+### Circuit Breaker 2: Automatic Test-Only / Non-App Carry-Over
+- **Trigger:** A new commit on an already-reviewed PR only touches tests, fixtures, or test config.
+- **Deterministic Proof (Never Self-Attest in Prose):**
+  ```bash
+  git diff --name-only <approved-sha>..<new-head-sha> -- \
+    ':!*.test.*' ':!*.spec.*' ':!**/tests/**' ':!**/__tests__/**' ':!playwright*' ':!vitest*'
+  ```
+- **Action:** When the command prints **zero lines**, all prior approvals carry over automatically (code review, design stills, security cold read, human merge approval). Run one fast CI pass and merge.
+
+### Circuit Breaker 3: Strict Two-Tier Gates (Nuclear vs Fast)
+- **Nuclear Tier (Zero Shortcuts):** DB migrations, RLS/tenancy, auth, tokens/secrets, billing/money math, account deletion, life-safety copy. Requires full CI + throwaway DB proof + independent security read + strict `320px` viewport check + human approval.
+- **Fast Tier (Ship & Fix Forward):** Non-safety spacing, copy polish, cosmetic alignment, non-blocking pixel nudges. Standard build/lint/unit + desktop (`1440px`) and mobile (`375px-430px`) check.
+- **Hard Rule:** Fast-tier polish NEVER blocks a Nuclear-tier PR across multiple heads. Split polish into a fast follow-up PR.
+
+### Circuit Breaker 4: Infra Unblocks Never Freeze Behind Feature Freezes
+- Release freezes pause **product features** only.
+- CI acceleration, self-hosted runner fixes, cost/burn cuts (like AI review `ignorePatterns`), and disk/worktree stability PRs remain unblocked in parallel, provided they touch zero product routes, zero DB schemas, and carry zero production behavior delta.
+
+## The 5 Multi-Agent Governance Circuit Breakers (Shared Repo & Shared Host)
+1. **Git Is Sole Law (Zero Shadow Overrides):** Never create an out-of-repo local file claiming to outrank `AGENTS.md`, `CLAUDE.md`, or repo rulings. Dashboards and ops files are telemetry/INPUT only; refresh stale law via a PR in git.
+2. **Explicit-Namespace-Only Destructive Ops:** Never run `docker image prune -a`, `docker system prune -a`, diff-based `docker rmi`, or broad `rm -rf` on a shared host. Only delete explicitly tagged resources owned by your lane.
+3. **Stamp Measurement SHA, Not Write Time:** Never trust a cron-refreshed ledger's file timestamp; always verify `measured_at_sha` and actual `origin/main` code before claiming anything is missing.
+4. **Hard WIP Caps & Drain Freezes:** Pause net-new PR creation whenever the verification/merge queue backs up; only CI/conflict cures on open PRs run during drain.
+5. **Adversarial Separation of Powers (`Builder != Reviewer != Lawgiver`):** Never let one session write code, rewrite governance law, and approve its own merge.
+
+## Output Format
+
+When evaluating a proposal or stalled PR, return:
+- **Verdict:** `APPROVE`, `DEMOTE TO LOWER RUNG`, `SPLIT / SIMPLIFY`, or `BLOCK (STACKED BLOAT)`.
+- **Target Rung:** Exact rung (1-7) and what existing rule/check will be deleted.
+- **Triggered Circuit Breaker(s):** Which of CB1-CB4 applies and the exact 3-option decision box if CB1 fired.
