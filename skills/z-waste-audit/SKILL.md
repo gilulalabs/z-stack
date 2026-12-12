@@ -1,9 +1,9 @@
 ---
 name: z-waste-audit
-description: Run the 17-Leak Forensic Waste Audit across git worktrees, .git/gc.log, scheduled CI crons, AI code-review filters, context files, local disk hogs, and silent flock lock hangs, then generate a prioritized savings sheet.
+description: Run the 23-Leak Forensic Waste Audit across git worktrees, .git/gc.log, scheduled CI crons, AI code-review filters, context files, local disk hogs, silent flock lock hangs, cross-model bus gaps, loose gate regexes, and cap-induced visual drift, then generate a prioritized savings sheet.
 ---
 
-# z-waste-audit: The 17-Leak Forensic Waste Audit
+# z-waste-audit: The 23-Leak Forensic Waste Audit
 
 Expose invisible CI burn, AI review waste, bloated always-loaded context files, stalled git garbage collection, and local machine resource leaks in under 15 minutes.
 
@@ -23,7 +23,7 @@ node ~/.z-stack/scripts/waste-audit.mjs .
 
 Use `--json` to capture a machine-readable baseline before cleanup.
 
-## Step 2: Inspect All 4 Leak Categories (17 Checks)
+## Step 2: Inspect All 4 Leak Categories (23 Checks)
 
 Combine the script scorecard with targeted checks across any systems outside the git repo (cloud crons, Docker, local crontabs, billing invoices):
 
@@ -47,10 +47,16 @@ Combine the script scorecard with targeted checks across any systems outside the
 13. **Worktree pileups & unrotated transcripts:** Check `git worktree list | wc -l` (target `<= 8` standing, `0` `/tmp/wt-*` temp) and inspect `du -sh ~/.claude* ~/.gemini* /tmp/wt-* 2>/dev/null`.
 14. **Orphaned Docker stacks, MCP servers & swap saturation:** Check `docker ps -q | wc -l`, `free -h`, and orphaned headless browser or MCP processes.
 
-### Category D: Codebase, Harness & Automation Hygiene (Leaks 15-17)
+### Category D: Codebase, Harness, Fleet & Visual Parity Hygiene (Leaks 15-23)
 15. **Global layout CSS & bundle creep:** Check root layout imports for feature-specific CSS or blocking server queries.
 16. **Always-loaded context bloat:** Keep combined root instruction files (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`) at `<= 40 KB` total. Move mechanical rules down into lints and hooks.
 17. **Silent `flock` lock-file hangs:** Check for stale lock files (`find /tmp /run/user/$(id -u) -maxdepth 2 -name '*.lock' -mmin +60 2>/dev/null`). Ensure every `flock -n` timer wraps its payload in an explicit `timeout --kill-after=30s <limit>` and reports to a dead-man's-switch heartbeat.
+18. **Cross-model bus gap (founder-as-router):** Verify review queues discover ready PRs across every branch prefix from verifiable preflight + clean merge-tree artifacts, never vendor-specific chat sockets.
+19. **Loose regex gate parsers:** Enforce strict anchored verdict grammar and fail closed (`unreadable`) whenever a review grade is missing or malformed; never fall through to older grades.
+20. **Stacked migration-renumber duplication:** Immediately push a pure 1-commit merge-sync into every child PR whenever a parent migration file is renumbered.
+21. **Paraphrased secret & config formats:** Always cite exact parser `file:line` before prescribing any prod key or env var generation command (e.g., hex vs. base64).
+22. **Cap-induced quality collapse:** Never strip visual craft, media, or bespoke layout down to bolt-on text cards to satisfy a PR line cap; split faithfully into stacked PR layers and lazy-load heavy media/3D.
+23. **Zombie legacy law:** Retire superseded layout rulings and pin the approved prototype as the design reviewer's grading rubric before writing redesign code; require side-by-side Playwright parity screenshots and a clickable preview on PR 1.
 
 ## Step 3: Output a Prioritized Savings Sheet
 

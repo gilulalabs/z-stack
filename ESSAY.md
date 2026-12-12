@@ -161,20 +161,21 @@ To stop fresh sessions from hallucinating strategy or spawning duplicate documen
 ### 4. Zero-Token Founder Mission Control
 Raw issue trackers and terminal multiplexers are built for agents, not founders. We put a tiny, zero-dependency local Node HTTP dashboard in front of our `$0`-token JSON bus. On one calm page, the founder sees: end-result roadmap checkboxes, active PRs with head counts and a 2-Strike Drift Radar, quota fuel gauges (`$0` extra usage), local runner utilization, and recent merges.
 
-### 5. Six Multi-Agent Governance Circuit Breakers (Lessons Learned the Hard Way)
-Scaling from one coding session to multiple models on one repo and one build host introduces six failure modes that single-agent teams never hit (full playbooks in [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md) Part 5):
+### 5. Seven Multi-Agent Governance Circuit Breakers (Lessons Learned the Hard Way)
+Scaling from one coding session to multiple models on one repo and one build host introduces seven failure modes that single-agent teams never hit (full playbooks in [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md) Part 5):
 1. **Git Is Sole Law (Zero Shadow Overrides):** Never let an agent route around a stale git doc by creating an out-of-repo local "override" file. Refresh stale law via a reviewed PR in `origin/main`; keep local dashboards and handoff files strictly read-only telemetry (INPUT).
 2. **Explicit-Namespace-Only Destructive Ops:** On a shared build box, never run `docker image prune -a`, `docker system prune -a`, diff-based `docker rmi`, or broad `rm -rf` - they will sweep away another lane's idle GPU/Playwright base images. Agents may only delete resources carrying their own explicit prefix or tag.
 3. **Stamp Measurement SHA, Not File Write Time:** A cron-refreshed ledger can carry today's timestamp while wrapping weeks-old grades, poisoning every fresh session that boots from it. Always stamp `measured_at_sha` and verify live routes directly against `origin/main`.
 4. **Hard WIP Caps & Queue-Drain Backpressure:** Verification and merge capacity - not code generation speed - is the real bottleneck. Freeze net-new PR creation whenever the ready queue backs up, allowing only CI/conflict cures on open PRs until the queue drains.
 5. **Adversarial Separation of Powers (`Builder != Reviewer != Lawgiver`):** Never let the same model or session author code, rewrite governance law, and self-approve its own merge. When an orchestrator pushes back on a builder's proposed rule change and escalates to the founder, that friction is the circuit breaker working as designed.
 6. **Artifact-Driven, Model-Agnostic Review Queues (Zero Human Routing):** Never let internal model sockets starve external models' green PRs. Discover ready reviews strictly from verifiable repo/CI state (open PR + green preflight + clean merge tree + missing review stamp) and parse every gate verdict with strict fail-closed grammar.
+7. **Visual Parity & Preview-on-PR-1 Gate (Zero Green-Test Drift):** Unit tests and token lints can all pass with an `A-` design grade while a bolt-on PR looks nothing like the approved prototype. Retire the superseded layout ruling first, split big visual builds vertically into stacked PRs instead of shrinking craft to fit a line cap, compare side-by-side Playwright screenshots against the prototype before review, and deploy a clickable isolated preview on PR 1 before building PRs 2-8.
 
 ---
 
 ## 6. Cutting Waste While Shipping Faster
 
-Once we stopped stacking prose and ran a full forensic sweep of our repo, CI, crons, and dev box (the **21 Forensic Waste Leaks** in [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md)), the waste we uncovered was staggering:
+Once we stopped stacking prose and ran a full forensic sweep of our repo, CI, crons, and dev box (the **23 Forensic Waste Leaks** in [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md)), the waste we uncovered was staggering:
 
 - **AI Review Filtering:** Our `greptile.json` had zero `ignorePatterns`, paying `$2,347/mo` to run full-context AI reviews on markdown docs, test fixtures, and one-off scripts. Adding path exclusions cut an estimated **`~$1.9K/mo`** in one small PR.
 - **Eliminating Phantom CI VMs:** A 10-minute uptime GitHub Action was booting **`4,320` Ubuntu VMs/month** just to run three `curl` commands, while an hourly check booted **`720` more VMs/month** duplicating a `$0` local systemd timer.
@@ -183,6 +184,7 @@ Once we stopped stacking prose and ran a full forensic sweep of our repo, CI, cr
 - **Capping Active Lanes:** Dropping from `25-37` colliding lanes down to **`4-6` focused, non-colliding lanes** cut merge conflicts, swap saturation (`83` idle Docker containers eating `100%` of swap), and context thrash simultaneously.
 - **Silent `flock` Lock-File Hangs (Leak #17):** A local synthetic monitor froze mid-run while holding its `flock` lock file for **12 days**; every subsequent run read the lock, exited `0` politely, and told nobody. Putting a hard `timeout --kill-after=30s` inside every `flock -n` job plus a dead-man's-switch heartbeat killed silent blind spots for good.
 - **Cross-Model Review Gaps, Fail-Closed Gate Parsers & Stacked Migration Syncs (Leaks #18-#21):** Switching review discovery from vendor sockets to verifiable preflight/merge-tree artifacts, tightening regex gate parsers to fail closed on unreadable grades, immediately 1-commit syncing stacked migration children on renumbers, and enforcing a Read-the-Parser rule for prod secrets drove a single overnight shift to **23+ merged PRs (`16` from the external model pod alone) with `0` dirty PRs** and zero manual routing.
+- **Cap-Induced Visual Collapse & Zombie Legacy Rulings (Leaks #22-#23):** Five redesign PRs passed `1,806` unit tests and earned `A-` design grades while bolting plain text cards onto an unretired legacy homepage to stay under a 400-line PR cap. Requiring a 1-line ruling retirement before coding, vertical PR splitting (never visual shrinking), side-by-side prototype screenshots, and clickable isolated previews on PR 1 caught and permanently closed the "green tests, wrong page" trap.
 
 To ensure none of that sediment ever grows back, we run a **15-minute Monday Garbage-Collection Ritual**:
 - Enforce **"Replace, Never Stack"**: every PR adding a new guard must name and delete any superseded guard.
@@ -199,4 +201,4 @@ A well-engineered multi-agent operating system does the exact opposite: **it get
 
 You do not need a 30-person platform team to run like this. You need honest numbers, fail-closed brakes, four anti-drag circuit breakers, and the discipline to delete what no longer earns its line.
 
-Start with [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md) to run the 21-leak audit on your own repo today, and drop [`templates/AGENT-ALIGNMENT.template.md`](./templates/AGENT-ALIGNMENT.template.md) and [`templates/AGENT-LESSONS.template.md`](./templates/AGENT-LESSONS.template.md) straight into your codebase.
+Start with [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md) to run the 23-leak audit on your own repo today, and drop [`templates/AGENT-ALIGNMENT.template.md`](./templates/AGENT-ALIGNMENT.template.md) and [`templates/AGENT-LESSONS.template.md`](./templates/AGENT-LESSONS.template.md) straight into your codebase.

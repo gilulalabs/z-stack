@@ -49,7 +49,7 @@ Great agent toolkits solve different layers of the engineering stack. **`z-stack
 |---|---|---|---|
 | **Primary Layer** | Single-agent startup shipping pipeline | Engineering craft & fearless subagent rigor | Multi-model, multi-lane fleet operations & anti-drag OS |
 | **Core Problem Solved** | Turning one coding agent into a full founder-grade product team | Eliminating AI slop via high-craft standards, paved roads, and deep verification | Preventing process bloat, branch/worktree collisions, silent memory truncation, and runaway cloud/API burn across parallel agents |
-| **Signature Primitives** | `/office-hours`, `/review`, `/qa`, `/gstack-ship` | `/poteto-mode`, anti-slop craft rules, strict subagent review loops | **50-Commit Boundary Test**, **4 Anti-Drag Circuit Breakers**, **17-Leak Waste Audit**, **`$0`-Token Truth Bus & PR Watchdog**, **7-Rung Enforcement Ladder** |
+| **Signature Primitives** | `/office-hours`, `/review`, `/qa`, `/gstack-ship` | `/poteto-mode`, anti-slop craft rules, strict subagent review loops | **50-Commit Boundary Test**, **4 Anti-Drag + 7 Governance Circuit Breakers**, **23-Leak Waste Audit**, **`$0`-Token Truth Bus & PR Watchdog**, **7-Rung Enforcement Ladder** |
 | **Multi-Model Coordination** | Single-harness workflow focus | Single-session / subagent craft focus | Zero-collision lanes across **Claude Code + Antigravity/Gemini + Codex** via `AGENT-ALIGNMENT.md`, `AGENT-LESSONS.md`, and `handoffs.md` |
 | **Cost & Infra Hygiene** | Out of scope | Out of scope | Hard `$0` API extra-usage caps, filtered AI review configs, local runner routing, `.git/gc.log` & worktree hygiene, `<= 40 KB` context byte ratchets |
 | **How They Stack Together** | Use `gstack` to shape, QA, and ship a feature cleanly | Use `pstack` so every diff meets high-craft engineering standards | Use `z-stack` to coordinate 4-6 parallel lanes across models, kill multi-head drag loops, and audit weekly user share & spend |
@@ -184,7 +184,7 @@ Install into Claude Code, Google Antigravity, Gemini CLI, or Codex with [`./inst
 | Skill | Purpose |
 |---|---|
 | [`z-boundary-test`](./skills/z-boundary-test/SKILL.md) | Run the 50-Commit Boundary Test (`USER / ENABLER / PROCESS`), diagnose process drift (`< 60% USER`), and trigger the Kill-the-Drag circuit breaker. |
-| [`z-waste-audit`](./skills/z-waste-audit/SKILL.md) | Run the 21-Leak Forensic Waste Audit (worktrees, `.git/gc.log`, scheduled CI crons, AI review filters, bloated context docs, disk hogs, silent `flock` hangs, cross-model bus gaps, loose gate regexes) and generate a prioritized savings sheet. |
+| [`z-waste-audit`](./skills/z-waste-audit/SKILL.md) | Run the 23-Leak Forensic Waste Audit (worktrees, `.git/gc.log`, scheduled CI crons, AI review filters, bloated context docs, disk hogs, silent `flock` hangs, cross-model bus gaps, loose gate regexes, cap-induced visual collapse, zombie legacy rulings) and generate a prioritized savings sheet. |
 | [`z-circuit-breakers`](./skills/z-circuit-breakers/SKILL.md) | Apply the 4 Anti-Drag Circuit Breakers and 7-Rung Enforcement Ladder before approving any new doc, CI gate, workflow rule, or multi-head PR iteration. |
 | [`z-fleet-align`](./skills/z-fleet-align/SKILL.md) | Set up and operate a zero-collision multi-model fleet (Claude + Antigravity/Gemini + Codex) over a `$0`-token deterministic truth bus. |
 | [`z-lesson-capture`](./skills/z-lesson-capture/SKILL.md) | Maintain a cross-agent continual-learning ledger (`[L<n>]`) with mandatory retirement criteria so prose shrinks whenever root causes are promoted to code checks. |
@@ -204,7 +204,7 @@ Install into Claude Code, Google Antigravity, Gemini CLI, or Codex with [`./inst
 
 - [`install.sh`](./install.sh) - 1-command installer supporting `--claude`, `--antigravity`, `--gemini`, `--codex`, `--all`, `--dry-run`, and `--uninstall`.
 - [`ESSAY.md`](./ESSAY.md) - **Flagship Essay:** *"How One Founder Runs a Multi-Agent Engineering Org Without Drowning in Process Bloat"* (the 50-commit Boundary Test, the 4 Anti-Drag Circuit Breakers, the Inverse Trust Pyramid, and cutting waste while shipping faster).
-- [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md) - **Practical Playbook:** Full operational specs for the 4 Anti-Drag Circuit Breakers, the complete **21 Forensic Waste Leaks Checklist**, and **Part 5: Six Multi-Agent Failure Modes & Governance Circuit Breakers** (Shadow Law Bypass, Shared-Host Collateral Damage, Stale-Cache Poisoning, Producer Backpressure, Adversarial Separation of Powers, and Cross-Model Bus Asymmetry).
+- [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md) - **Practical Playbook:** Full operational specs for the 4 Anti-Drag Circuit Breakers, the complete **23 Forensic Waste Leaks Checklist**, and **Part 5: Seven Multi-Agent Failure Modes & Governance Circuit Breakers** (Shadow Law Bypass, Shared-Host Collateral Damage, Stale-Cache Poisoning, Producer Backpressure, Adversarial Separation of Powers, Cross-Model Bus Asymmetry, and Green-Tests Visual Drift).
 - [`templates/AGENT-ALIGNMENT.template.md`](./templates/AGENT-ALIGNMENT.template.md) - Copy-paste multi-agent alignment contract (4-Bucket Law, Gate Table, Non-Overlapping Lane Matrix, 15-Second Pre-Flight, Hard Invariants).
 - [`templates/AGENT-LESSONS.template.md`](./templates/AGENT-LESSONS.template.md) - Copy-paste cross-agent continual-learning ledger with a built-in Retirement Ledger for closing bug classes.
 - [`LICENSE`](./LICENSE) - MIT License.
@@ -235,7 +235,7 @@ You can adopt z-stack piecemeal or install all 7 skills at once:
    ```bash
    node scripts/waste-audit.mjs .
    ```
-   Walk through the full 17 checks in [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md) this afternoon. Most teams reclaim hundreds of dollars a month and dozens of gigabytes on day one.
+   Walk through the full 23 checks in [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md) this afternoon. Most teams reclaim hundreds of dollars a month and dozens of gigabytes on day one.
 
 ---
 
@@ -247,6 +247,7 @@ You can adopt z-stack piecemeal or install all 7 skills at once:
 - **Autonomous self-merges on nuclear paths.** Migrations, RLS/tenancy, auth, billing math, production data, and life-safety copy always require human-grade verification and explicit approval.
 - **Installing opaque third-party agent packs wholesale.** Never pipe `curl | sh` or unpinned harnesses that silently rewrite settings, run global hooks, or phone home. Borrow patterns; own your knives.
 - **Unbounded API overages.** Hard `$0` extra-usage caps force architectural efficiency instead of masking runaway loops with a credit card.
+- **Shrinking visual craft to fit a PR line cap or grading redesigns without side-by-side prototype parity.** Retire superseded layout rulings first, split big visual redesigns vertically into stacked PRs, compare Playwright screenshots directly against the approved prototype, and deploy a clickable preview on PR 1.
 - **Vanity metrics.** Merged PR volume means nothing if your founder chase rate is `39%` and half your commits are process plumbing.
 
 ---

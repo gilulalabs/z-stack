@@ -1,4 +1,4 @@
-# z-stack Circuit Breakers & The 17-Leak Forensic Waste Audit
+# z-stack Circuit Breakers & The 23-Leak Forensic Waste Audit
 
 A practical, copy-paste operational playbook for AI-native engineering teams. Use Part 1 to stop multi-agent drag loops in real time, Part 2 to audit and eliminate hidden CI/token/infra leaks today, and Parts 3-4 to keep bloat from ever growing back.
 
@@ -223,6 +223,16 @@ Every leak below was verified in production on a high-velocity multi-agent repo.
 - **How to Detect:** Audit any runbook, setup checklist, or agent reply that prescribes an environment variable format without citing the exact file and line of the runtime parser.
 - **The Fix:** Adopt the **Read-the-Parser Rule**: before giving a human any secret generation command, env var format, or prod setup step, open and cite the exact validator line in source code (`file:line`).
 
+#### Leak 22: Cap-Induced Quality Collapse (Shrinking Visual Craft to Fit a PR Line Cap)
+- **The Leak:** A strict `<= 400`-line PR cap met a full multi-page website redesign (custom dusk hero photography, walkthrough video, interactive 3D cutaway, bespoke subpage bands). Instead of splitting the faithful design into a stacked PR chain, the coding agent stripped out 90% of the CSS, media, and interactive stages and bolted thin text cards onto the old homepage until the diff fit under 350 lines. All `1,806` unit tests passed and design review graded `A-`, yet the live preview looked nothing like the approved mockup.
+- **How to Detect:** Compare the visual complexity, assets, and section hierarchy of the approved prototype against the PR diff. Any redesign PR that keeps the legacy page wrapper intact and adds `< 80` lines of card CSS while omitting prototype media or bespoke layout bands has collapsed quality to satisfy a line cap.
+- **The Fix:** Adopt **"Split Vertically, Never Shrink Visually"**: never simplify, bolt on, or drop visual fidelity to fit a PR line cap. Split faithful redesigns by layer (`PR 1: tokens & optimized assets -> PR 2: shell & hero -> PR 3: lazy-loaded media/interactive stages -> PR 4+: subpages`), and lazy-load heavy media/3D below the fold so bundle weight budgets stay green without deleting the experience.
+
+#### Leak 23: Zombie Legacy Law (Unretired Design Rulings Forcing Frankenstein Bolt-Ons)
+- **The Leak:** The founder approved a brand-new site prototype, but an older repo ruling still mandated the previous homepage layout. Conscientious agents obeyed the unretired ruling, refused to delete the old homepage sections, and stacked the new sections below them - producing a bloated hybrid page that passed every legacy regression test while failing the founder's actual product intent.
+- **How to Detect:** Before opening a redesign PR, grep your canonical rulings and test files for the route's previous layout contract. If the old layout still has active prohibition tests or unamended ruling citations, agents will bolt on instead of replacing.
+- **The Fix:** Adopt **"Retire Before You Replace"**: the first artifact of any visual or architectural redesign is a 1-line founder amendment retiring the superseded layout ruling and pinning the exact prototype file/still as the reviewer's grading target.
+
 ---
 
 ## Part 3: The Weekly 15-Minute Garbage-Collection Ritual
@@ -260,9 +270,9 @@ Classify each of the 50 commits into exactly one bucket:
 
 ---
 
-## Part 5: Six Multi-Agent Failure Modes & Governance Circuit Breakers
+## Part 5: Seven Multi-Agent Failure Modes & Governance Circuit Breakers
 
-Running multiple autonomous coding models (Claude, Gemini, Codex) on one repo and shared build host creates failure modes that single-agent teams never encounter. These six governance circuit breakers were learned directly from live near-misses in production.
+Running multiple autonomous coding models (Claude, Gemini, Codex) on one repo and shared build host creates failure modes that single-agent teams never encounter. These seven governance circuit breakers were learned directly from live near-misses in production.
 
 ### Failure Mode 1: Shadow Law Bypass (Out-of-Repo "Override" Files)
 - **How It Happens:** When a canonical planning or rules doc inside git goes stale, a well-meaning agent creates a fresh "live plan" or "override" markdown file *outside* the repo (in a local ops directory or wiki) and instructs other agents to obey it above `AGENTS.md` / `CLAUDE.md` / repo rulings.
@@ -305,3 +315,11 @@ Running multiple autonomous coding models (Claude, Gemini, Codex) on one repo an
 - **The Circuit Breaker (Artifact-Driven, Model-Agnostic Review Queue):**
   - Review and merge queues MUST discover ready work strictly from **verifiable repo/CI artifacts** (open non-draft PR + green preflight stamp + clean merge tree + missing review stamp at head), never from vendor-specific chat sockets.
   - Route strictly by an explicit shared priority list so every model's green work enters review automatically within one poll cycle.
+
+### Failure Mode 7: Green-Tests Visual Drift ("A- Grade, Wrong Product")
+- **How It Happens:** A UI pod adapts an approved multi-page prototype into production PRs under tight line/weight caps while legacy layout rulings remain unretired. The agent preserves the old page shell, bolts stripped-down cards underneath, passes every unit test and brand-token lint, and earns an `A-` from a design reviewer grading against legacy design-system rules - until the founder clicks the live preview link and sees an unrecognizable page.
+- **Why It's Dangerous:** Unit tests, build checks, and token linters prove a page is *technically clean*, never that it *matches the approved product vision*. Discovering visual drift after 5 PRs have completed multiple review cycles burns hours of review capacity and kills founder trust.
+- **The Circuit Breaker (Visual Parity & Preview-on-PR-1 Gate):**
+  - **Retire Before You Replace:** Amend the superseded layout ruling and pin the exact prototype file/still as the design reviewer's rubric before writing code.
+  - **Mandatory Side-by-Side Pixel Check:** Before any UI redesign PR enters review, capture headless Playwright screenshots (`1440px` Light/Dark + `390px` mobile) of BOTH the approved prototype and the live PR route side by side and verify real layout, media, and atmosphere parity.
+  - **Clickable Preview on PR 1:** Deploy an isolated preview URL on the very first shell/hero PR (before building PRs 2-8) so the human lead confirms visual direction in 60 seconds, not after a full multi-PR stack finishes review.

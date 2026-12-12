@@ -51,12 +51,14 @@ Before adding ANY new doc, memory note, CI gate, or workflow rule, answer two qu
 - Release freezes pause **product features** only.
 - CI acceleration, self-hosted runner fixes, cost/burn cuts (like AI review `ignorePatterns`), and disk/worktree stability PRs remain unblocked in parallel, provided they touch zero product routes, zero DB schemas, and carry zero production behavior delta.
 
-## The 5 Multi-Agent Governance Circuit Breakers (Shared Repo & Shared Host)
+## The 7 Multi-Agent Governance Circuit Breakers (Shared Repo & Shared Host)
 1. **Git Is Sole Law (Zero Shadow Overrides):** Never create an out-of-repo local file claiming to outrank `AGENTS.md`, `CLAUDE.md`, or repo rulings. Dashboards and ops files are telemetry/INPUT only; refresh stale law via a PR in git.
 2. **Explicit-Namespace-Only Destructive Ops:** Never run `docker image prune -a`, `docker system prune -a`, diff-based `docker rmi`, or broad `rm -rf` on a shared host. Only delete explicitly tagged resources owned by your lane.
 3. **Stamp Measurement SHA, Not Write Time:** Never trust a cron-refreshed ledger's file timestamp; always verify `measured_at_sha` and actual `origin/main` code before claiming anything is missing.
 4. **Hard WIP Caps & Drain Freezes:** Pause net-new PR creation whenever the verification/merge queue backs up; only CI/conflict cures on open PRs run during drain.
 5. **Adversarial Separation of Powers (`Builder != Reviewer != Lawgiver`):** Never let one session write code, rewrite governance law, and approve its own merge.
+6. **Artifact-Driven, Model-Agnostic Review Queue:** Discover ready PRs strictly from verifiable repo/CI artifacts (green preflight + clean merge tree + missing review stamp at head), never vendor-specific chat sockets, and parse all verdicts fail-closed.
+7. **Visual Parity & Preview-on-PR-1 Gate:** Retire superseded layout rulings before coding; split visual redesigns vertically instead of shrinking craft to fit a PR cap; require side-by-side prototype vs. PR Playwright screenshots before review; deploy a clickable isolated preview on PR 1 before building PRs 2-8.
 
 ## Output Format
 
