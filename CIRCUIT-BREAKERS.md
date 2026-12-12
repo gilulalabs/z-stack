@@ -59,7 +59,7 @@ Classify every PR by blast radius and refuse to let low-risk feedback block high
 
 ---
 
-## Part 2: The 17 Forensic Waste Leaks Checklist
+## Part 2: The 21 Forensic Waste Leaks Checklist
 
 Every leak below was verified in production on a high-velocity multi-agent repo. Run these 17 checks on your own stack in under 30 minutes.
 
@@ -199,6 +199,30 @@ Every leak below was verified in production on a high-velocity multi-agent repo.
   ```
 - **The Fix:** Wrap every scheduled command in a hard outer `timeout --kill-after=30s <limit>` **inside** `flock -n` (so a hung child dies and releases its lock cleanly), AND pair every critical monitor with a dead-man's-switch heartbeat (e.g., Healthchecks) that pages when a scheduled job stops checking in.
 
+#### Leak 18: Cross-Model Bus Gap (Founder-as-Human-Router)
+- **The Leak:** Internal coding lanes for Model A reported completion over a live orchestrator socket, automatically triggering code review, design walk, and merge trains, while sibling Model B lanes logged to a markdown handoff file. Four clean, preflight-passing website PRs sat untouched for **8+ hours** with zero reviews until the founder noticed and manually copied a link between chats.
+- **How to Detect:**
+  ```bash
+  # Compare PRs with green local/CI preflight against PRs missing a code-review stamp
+  gh pr list --state open --json number,headRefName,updatedAt,isDraft | head -c 4000
+  ```
+- **The Fix:** Make the review-queue poller **100% artifact-driven and model-agnostic**. Any open non-draft PR across any branch prefix that holds a green preflight stamp, a clean merge tree, and no code-review verdict at head enters the reviewer queue automatically on the next 10-minute tick with zero human routing.
+
+#### Leak 19: Loose Regex Gate Parsers (False Grades & Silent Fallthroughs)
+- **The Leak:** An automated merge gate parsed design grades with a loose single-letter regex (`FINAL ([A-F])`). When a reviewer wrote `FINAL DESIGN TICK A-`, the regex grabbed the **`D`** out of the word `DESIGN` and failed the PR; worse, it skipped `FINAL NOT GRADED` lines entirely so an older `FINAL B+` higher in the file silently satisfied the merge gate.
+- **How to Detect:** Replay your gate parser against every historical review comment or grade file in your logs and inspect any line that parses differently under strict anchored grammar.
+- **The Fix:** Enforce strict structured grammar on every machine-read verdict (requiring an explicit verdict keyword followed immediately by a valid grade token), and **fail closed**: any unparseable or missing verdict MUST return `unreadable` and refuse merge, never fall through to an older verdict.
+
+#### Leak 20: Stacked Migration-Renumber Duplication
+- **The Leak:** When a parent migration PR was renumbered to sort after a newer production migration, its stacked child PR still carried a copy of the old migration filename. Merging the child unsynced would have placed two copies of the same migration on `main` under different timestamps.
+- **How to Detect:** Whenever a PR touching `migrations/` is renumbered, check `gh pr list --base <parent-branch>` for every open child branch carrying the old migration filename.
+- **The Fix:** Immediately push a pure 1-commit merge-sync of the renumbered parent head into every stacked child branch (zero other edits, preserving cold-read delta-carry eligibility), and keep CI checks enforcing strict monotonic migration ordering with no duplicate table/function creates.
+
+#### Leak 21: Paraphrased Secret & Config Formats ("Hex vs. Base64")
+- **The Leak:** An agent told the founder to generate a production encryption key as "32-byte random hex" from memory when the actual app crypto helper strictly parsed 32-byte **base64** (`openssl rand -base64 32`) and failed closed (`503`) on any other encoding.
+- **How to Detect:** Audit any runbook, setup checklist, or agent reply that prescribes an environment variable format without citing the exact file and line of the runtime parser.
+- **The Fix:** Adopt the **Read-the-Parser Rule**: before giving a human any secret generation command, env var format, or prod setup step, open and cite the exact validator line in source code (`file:line`).
+
 ---
 
 ## Part 3: The Weekly 15-Minute Garbage-Collection Ritual
@@ -236,9 +260,9 @@ Classify each of the 50 commits into exactly one bucket:
 
 ---
 
-## Part 5: Five Multi-Agent Failure Modes & Governance Circuit Breakers
+## Part 5: Six Multi-Agent Failure Modes & Governance Circuit Breakers
 
-Running multiple autonomous coding models (Claude, Gemini, Codex) on one repo and shared build host creates failure modes that single-agent teams never encounter. These five governance circuit breakers were learned directly from live near-misses in production.
+Running multiple autonomous coding models (Claude, Gemini, Codex) on one repo and shared build host creates failure modes that single-agent teams never encounter. These six governance circuit breakers were learned directly from live near-misses in production.
 
 ### Failure Mode 1: Shadow Law Bypass (Out-of-Repo "Override" Files)
 - **How It Happens:** When a canonical planning or rules doc inside git goes stale, a well-meaning agent creates a fresh "live plan" or "override" markdown file *outside* the repo (in a local ops directory or wiki) and instructs other agents to obey it above `AGENTS.md` / `CLAUDE.md` / repo rulings.
@@ -274,3 +298,10 @@ Running multiple autonomous coding models (Claude, Gemini, Codex) on one repo an
 - **The Circuit Breaker (Adversarial Separation of Powers):**
   - Enforce **Builder != Reviewer != Lawgiver** across distinct models/sessions: one seat builds, an independent cold-read seat reviews nuclear paths (auth, RLS, billing, migrations, safety copy), and a separate orchestrator enforces repo law and escalates governance clashes to the human lead.
   - When the orchestrator pushes back on a builder's proposed rule change and escalates to the founder, **that friction is the circuit breaker working as designed.**
+
+### Failure Mode 6: Cross-Model Bus Asymmetry (The Founder-as-Router Trap)
+- **How It Happens:** Model A's internal workers trigger reviewers over a native socket/mailbox while Model B's workers post to a shared markdown handoff log. Clean, preflight-passing PRs from Model B sit silently unreviewed until the human copies status between terminals.
+- **Why It's Dangerous:** Turning the founder into a manual message broker destroys the whole leverage of a multi-model fleet and introduces hours of hidden queue latency on high-priority launches.
+- **The Circuit Breaker (Artifact-Driven, Model-Agnostic Review Queue):**
+  - Review and merge queues MUST discover ready work strictly from **verifiable repo/CI artifacts** (open non-draft PR + green preflight stamp + clean merge tree + missing review stamp at head), never from vendor-specific chat sockets.
+  - Route strictly by an explicit shared priority list so every model's green work enters review automatically within one poll cycle.

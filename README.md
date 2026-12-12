@@ -171,7 +171,7 @@ No synthetic benchmarks and no extrapolated numbers. Every figure below was meas
 | **Heavy CI Build & Test Runs** | Paid 8-core hosted VMs (4x billing), `36 min` full trains, `90 min` hung unsharded runs (18 of 20) | **3-slot self-hosted 32-core runner** (`~2%` prior CPU, `$0` extra cloud cost); runs down to **`~2-5 min`** |
 | **Dev Box Disk & Git Hygiene** | `91%` full (`761 / 842 GB`), `.git/gc.log` halted, `241` worktrees | **`69%` full (`581 / 842 GB`, `180+ GB` freed on first pass)**, `.git/gc.log` cleared, `0` temp worktrees left on disk by rule |
 | **API Overages** | Unbounded overages contributing to `$20K-$40K/mo` peak burn | **Hard `$0` Extra Usage cap** + flat-cap multi-provider offload (target `$2K-$3.5K/mo` all-in) |
-| **Multi-Agent Alignment Bus** | Manual human copy-paste across models & sessions | **`$0`-token deterministic JSON sync + 15-min PR Watchdog** (`brief.json`, `alignment.json`, `lessons.json`, `watchdog.json`); `33` active cross-agent lessons, `0` stale `> 14d` |
+| **Multi-Agent Alignment Bus** | Manual human copy-paste across models & sessions | **`$0`-token deterministic JSON sync + 15-min PR Watchdog + Artifact-Driven Review Queue** (`brief.json`, `alignment.json`, `lessons.json`, `watchdog.json`); `42` active cross-agent lessons, `0` stale `> 14d`; single overnight shift drained **`104 -> 90` open PRs (`23+` merges, `0` dirty)** |
 
 ---
 
@@ -184,7 +184,7 @@ Install into Claude Code, Google Antigravity, Gemini CLI, or Codex with [`./inst
 | Skill | Purpose |
 |---|---|
 | [`z-boundary-test`](./skills/z-boundary-test/SKILL.md) | Run the 50-Commit Boundary Test (`USER / ENABLER / PROCESS`), diagnose process drift (`< 60% USER`), and trigger the Kill-the-Drag circuit breaker. |
-| [`z-waste-audit`](./skills/z-waste-audit/SKILL.md) | Run the 17-Leak Forensic Waste Audit (worktrees, `.git/gc.log`, scheduled CI crons, AI review filters, bloated context docs, disk hogs, silent `flock` hangs) and generate a prioritized savings sheet. |
+| [`z-waste-audit`](./skills/z-waste-audit/SKILL.md) | Run the 21-Leak Forensic Waste Audit (worktrees, `.git/gc.log`, scheduled CI crons, AI review filters, bloated context docs, disk hogs, silent `flock` hangs, cross-model bus gaps, loose gate regexes) and generate a prioritized savings sheet. |
 | [`z-circuit-breakers`](./skills/z-circuit-breakers/SKILL.md) | Apply the 4 Anti-Drag Circuit Breakers and 7-Rung Enforcement Ladder before approving any new doc, CI gate, workflow rule, or multi-head PR iteration. |
 | [`z-fleet-align`](./skills/z-fleet-align/SKILL.md) | Set up and operate a zero-collision multi-model fleet (Claude + Antigravity/Gemini + Codex) over a `$0`-token deterministic truth bus. |
 | [`z-lesson-capture`](./skills/z-lesson-capture/SKILL.md) | Maintain a cross-agent continual-learning ledger (`[L<n>]`) with mandatory retirement criteria so prose shrinks whenever root causes are promoted to code checks. |
@@ -204,7 +204,7 @@ Install into Claude Code, Google Antigravity, Gemini CLI, or Codex with [`./inst
 
 - [`install.sh`](./install.sh) - 1-command installer supporting `--claude`, `--antigravity`, `--gemini`, `--codex`, `--all`, `--dry-run`, and `--uninstall`.
 - [`ESSAY.md`](./ESSAY.md) - **Flagship Essay:** *"How One Founder Runs a Multi-Agent Engineering Org Without Drowning in Process Bloat"* (the 50-commit Boundary Test, the 4 Anti-Drag Circuit Breakers, the Inverse Trust Pyramid, and cutting waste while shipping faster).
-- [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md) - **Practical Playbook:** Full operational specs for the 4 Anti-Drag Circuit Breakers, the complete **17 Forensic Waste Leaks Checklist**, and **Part 5: Five Multi-Agent Failure Modes & Governance Circuit Breakers** (Shadow Law Bypass, Shared-Host Collateral Damage, Stale-Cache Poisoning, Producer Backpressure, and Adversarial Separation of Powers).
+- [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md) - **Practical Playbook:** Full operational specs for the 4 Anti-Drag Circuit Breakers, the complete **21 Forensic Waste Leaks Checklist**, and **Part 5: Six Multi-Agent Failure Modes & Governance Circuit Breakers** (Shadow Law Bypass, Shared-Host Collateral Damage, Stale-Cache Poisoning, Producer Backpressure, Adversarial Separation of Powers, and Cross-Model Bus Asymmetry).
 - [`templates/AGENT-ALIGNMENT.template.md`](./templates/AGENT-ALIGNMENT.template.md) - Copy-paste multi-agent alignment contract (4-Bucket Law, Gate Table, Non-Overlapping Lane Matrix, 15-Second Pre-Flight, Hard Invariants).
 - [`templates/AGENT-LESSONS.template.md`](./templates/AGENT-LESSONS.template.md) - Copy-paste cross-agent continual-learning ledger with a built-in Retirement Ledger for closing bug classes.
 - [`LICENSE`](./LICENSE) - MIT License.
