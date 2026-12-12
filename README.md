@@ -15,7 +15,7 @@ Coding agents are additive by default, never subtractive. Every bug spawns a new
 Clone the repo and install all **7 skills + 4 zero-dependency Node.js CLI scripts** in one command (plain local file copy, zero hidden hooks, zero network calls):
 
 ```bash
-git clone https://github.com/homaic/z-stack.git
+git clone https://github.com/gilulalabs/z-stack.git
 cd z-stack
 ./install.sh --all --dry-run   # preview exact paths first
 ./install.sh --claude          # or --antigravity, --gemini, --codex, or --all
