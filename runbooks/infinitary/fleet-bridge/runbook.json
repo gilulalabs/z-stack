@@ -1,0 +1,10 @@
+{
+  "id": "fleet-bridge",
+  "name": "Fleet Bridge (read-only)",
+  "description": "Lets an Infinitary orchestrator inspect external CLI agent sessions running in herdr (Claude Code, Gemini, Codex) plus a zero-token status JSON, without writing into live sessions.",
+  "author": "z-stack",
+  "version": "1.0.0",
+  "firstmate": "guide.md",
+  "firstmateWhen": "the founder asks who is working on what, what is stalled, or what nobody owns across all sessions.",
+  "crew": { "file": "crew.md" }
+}

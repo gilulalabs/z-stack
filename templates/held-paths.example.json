@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "wipCaps": {
+    "perArea": 3,
+    "global": 20,
+    "ttlHours": 48
+  },
+  "areaRules": [
+    { "area": "marketing", "prefixes": ["apps/marketing/"] },
+    { "area": "mobile", "prefixes": ["apps/mobile/"] },
+    { "area": "security", "prefixes": ["supabase/migrations/", "db/migrations/"], "includes": ["auth", "rls"] }
+  ],
+  "holds": [
+    {
+      "id": "example-phase2-hold",
+      "ruling": "Founder Decision #12",
+      "reason": "Phase 2 work stays parked as Draft until Phase 1 ships.",
+      "allowDraft": true,
+      "patterns": [
+        "apps/web/components/phase2/"
+      ]
+    }
+  ]
+}

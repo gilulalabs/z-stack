@@ -191,10 +191,11 @@ Install into Claude Code, Google Antigravity, Gemini CLI, or Codex with [`./inst
 | [`z-weekly-gc`](./skills/z-weekly-gc/SKILL.md) | Run the 15-minute Monday Garbage-Collection ritual (worktree/disk cleanup, CI run-count audit, context-file byte ratchet, stale-lesson retirement). |
 | [`z-ship-clean`](./skills/z-ship-clean/SKILL.md) | Execute disciplined PR hygiene (isolated detached `/tmp/wt-*` worktree, `< 400L` non-test diff ceiling, revert-verified tests, zero temp-dir residue). |
 
-### 4 Runnable Zero-Dependency CLI Scripts (`scripts/`)
+### 5 Runnable Zero-Dependency CLI Scripts (`scripts/`)
 
 | Script | Usage | What It Does |
 |---|---|---|
+| [`scripts/guard-pr.mjs`](./scripts/guard-pr.mjs) | `node scripts/guard-pr.mjs --files a.ts,b.ts [--config .zstack/held-paths.json] [--ttl]` | Fast (`<2s`) mechanical pre-edit guard: blocks on open-PR file overlaps, held rulings, and per-area WIP caps (always allows `--drain` / `--pr <N>`), plus `--ttl` 48h PR drain report. |
 | [`scripts/boundary-test.mjs`](./scripts/boundary-test.mjs) | `node scripts/boundary-test.mjs [repo-path] [--count=50] [--json]` | Classifies recent non-merge commits into `USER / ENABLER / PROCESS` with inspectable rules and prints a verdict (`GREEN >=70%`, `WATCH 60-69%`, `CIRCUIT BREAKER <60%`). |
 | [`scripts/waste-audit.mjs`](./scripts/waste-audit.mjs) | `node scripts/waste-audit.mjs [repo-path] [--json]` | Audits any local git repo for worktree pileups, `.git/gc.log`, remote branches, `.github/workflows` crons, AI review filter configs, context-doc byte weight, serverless crons, and disk headroom. |
 | [`scripts/sync-truth-bus.mjs`](./scripts/sync-truth-bus.mjs) | `node scripts/sync-truth-bus.mjs --out-dir <dir> [--repo <path>]` | Deterministically compiles repo state, `AGENT-ALIGNMENT.md`, `AGENT-LESSONS.md`, and `handoffs.md` into `brief.json`, `alignment.json`, and `lessons.json` at `$0` LLM tokens. |
@@ -204,7 +205,10 @@ Install into Claude Code, Google Antigravity, Gemini CLI, or Codex with [`./inst
 
 - [`install.sh`](./install.sh) - 1-command installer supporting `--claude`, `--antigravity`, `--gemini`, `--codex`, `--all`, `--dry-run`, and `--uninstall`.
 - [`ESSAY.md`](./ESSAY.md) - **Flagship Essay:** *"How One Founder Runs a Multi-Agent Engineering Org Without Drowning in Process Bloat"* (the 50-commit Boundary Test, the 4 Anti-Drag Circuit Breakers, the Inverse Trust Pyramid, and cutting waste while shipping faster).
-- [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md) - **Practical Playbook:** Full operational specs for the 4 Anti-Drag Circuit Breakers, the complete **23 Forensic Waste Leaks Checklist**, and **Part 5: Seven Multi-Agent Failure Modes & Governance Circuit Breakers** (Shadow Law Bypass, Shared-Host Collateral Damage, Stale-Cache Poisoning, Producer Backpressure, Adversarial Separation of Powers, Cross-Model Bus Asymmetry, and Green-Tests Visual Drift).
+- [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md) - **Practical Playbook:** Full operational specs for the 4 Anti-Drag Circuit Breakers, the complete **27 Forensic Waste Leaks Checklist**, and **Part 5: Eight Multi-Agent Failure Modes & Governance Circuit Breakers** (adding Mechanical Pre-Edit Guards, WIP Caps, and the 1-Page Spec Gate).
+- [`templates/FEATURE-SPEC-TEMPLATE.md`](./templates/FEATURE-SPEC-TEMPLATE.md) - 1-page Spec + Prototype + Acceptance Criteria + Pivot Signal gate required before non-trivial builds.
+- [`templates/held-paths.example.json`](./templates/held-paths.example.json) - Copy-paste held-path rulings, area rules, and WIP/TTL caps config for `scripts/guard-pr.mjs`.
+- [`runbooks/infinitary/`](./runbooks/infinitary/) - Plug-and-play founder runbooks (`z-stack-guardrails`, `card-context-line`, `fleet-bridge`) for pairing Infinitary with multi-agent CLI fleets (`herdr`).
 - [`templates/AGENT-ALIGNMENT.template.md`](./templates/AGENT-ALIGNMENT.template.md) - Copy-paste multi-agent alignment contract (4-Bucket Law, Gate Table, Non-Overlapping Lane Matrix, 15-Second Pre-Flight, Hard Invariants).
 - [`templates/AGENT-LESSONS.template.md`](./templates/AGENT-LESSONS.template.md) - Copy-paste cross-agent continual-learning ledger with a built-in Retirement Ledger for closing bug classes.
 - [`LICENSE`](./LICENSE) - MIT License.

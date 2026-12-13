@@ -59,7 +59,7 @@ Classify every PR by blast radius and refuse to let low-risk feedback block high
 
 ---
 
-## Part 2: The 21 Forensic Waste Leaks Checklist
+## Part 2: The 27 Forensic Waste Leaks Checklist
 
 Every leak below was verified in production on a high-velocity multi-agent repo. Run these 17 checks on your own stack in under 30 minutes.
 
@@ -233,6 +233,26 @@ Every leak below was verified in production on a high-velocity multi-agent repo.
 - **How to Detect:** Before opening a redesign PR, grep your canonical rulings and test files for the route's previous layout contract. If the old layout still has active prohibition tests or unamended ruling citations, agents will bolt on instead of replacing.
 - **The Fix:** Adopt **"Retire Before You Replace"**: the first artifact of any visual or architectural redesign is a 1-line founder amendment retiring the superseded layout ruling and pinning the exact prototype file/still as the reviewer's grading target.
 
+#### Leak 24: WIP Explosion Beyond Merge-Train Capacity ("Little's Law Tax")
+- **The Leak:** 30 concurrent agent sessions opened over 100 PRs while the merge train could only absorb a fraction per day. PRs sat unmerged for 4 to 6 days, drifting hundreds of commits behind `main`, triggering cascading rebase loops, overlapping edits across 4 PRs in the same package, and burning review quota on stale diffs.
+- **How to Detect:** Run `node scripts/guard-pr.mjs --ttl` to list every open non-draft PR untouched for `>= 48h`, and compare open non-draft PRs per area against a cap of `3`.
+- **The Fix:** Enforce **"Stop Starting, Start Finishing"**: hard per-area WIP caps (`<= 3` active PRs) and a 48h PR TTL drain rule enforced mechanically by `scripts/guard-pr.mjs` (always allowing `--drain` / `--pr <N>` to finish existing work while blocking new starts in backed-up areas).
+
+#### Leak 25: Prose-Only Holds That Models Forget Under Context Load
+- **The Leak:** A founder decision parked a Phase-2 feature area as Draft until Phase 1 cleared, written clearly in a canonical markdown doc. Two days later, a fresh coding session with a crowded context window missed the paragraph and proposed building that exact parked feature while also colliding with four open PRs in the same directory.
+- **How to Detect:** Audit your standing instruction files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, runbooks) for any "do not touch X until Y" rule that exists only in prose with no automated script enforcing it.
+- **The Fix:** Move every active hold into a machine-readable config (`.zstack/held-paths.json`) checked in `<2s` by `scripts/guard-pr.mjs` before the first edit. A rule an agent can forget is a wish; a script that exits non-zero is law.
+
+#### Leak 26: Stale Hand-Edited Plan Mirrors & Unindexed Plan Sprawl
+- **The Leak:** Hundreds of dated markdown plan files accumulated in an ops folder alongside a hand-edited "active plan" dashboard that drifted 18+ hours behind live git state. Every new session spent tokens reconstructing status from stale notes and missed which items were actually waiting on a single human approval.
+- **How to Detect:** Check the age of your hand-edited plan summary against live `origin/main`, and count plan files that lack an explicit `ACTIVE | SHIPPED | ARCHIVED` lifecycle status.
+- **The Fix:** Compute live numbers deterministically into an auto-rewritten top block on a `$0` timer (recording when hand-written prose last changed), require one 1-page Spec (`templates/FEATURE-SPEC-TEMPLATE.md`) linked on the issue tracker before code, and record explicit `blocks` relations so sequenced work never poses as an unowned gap.
+
+#### Leak 27: Unnamed Multi-Seat Branches (Invisible Ownership)
+- **The Leak:** Multiple AI seats opened PRs under the same generic prefix (e.g. `ai/<topic>`). When 40+ PRs sat open, neither the founder nor automated coverage dashboards could tell which live session owned which PR, making stalled PRs look unowned.
+- **How to Detect:** Check open PR branch names for generic prefixes that omit the session/seat identifier.
+- **The Fix:** Require every seat to include its own seat ID in every new branch (`<provider>/<seat-id>/<topic>`), matching its heartbeat ID so coverage dashboards map every PR directly to live session health at `$0` tokens.
+
 ---
 
 ## Part 3: The Weekly 15-Minute Garbage-Collection Ritual
@@ -270,7 +290,7 @@ Classify each of the 50 commits into exactly one bucket:
 
 ---
 
-## Part 5: Seven Multi-Agent Failure Modes & Governance Circuit Breakers
+## Part 5: Eight Multi-Agent Failure Modes & Governance Circuit Breakers
 
 Running multiple autonomous coding models (Claude, Gemini, Codex) on one repo and shared build host creates failure modes that single-agent teams never encounter. These seven governance circuit breakers were learned directly from live near-misses in production.
 
@@ -323,3 +343,11 @@ Running multiple autonomous coding models (Claude, Gemini, Codex) on one repo an
   - **Retire Before You Replace:** Amend the superseded layout ruling and pin the exact prototype file/still as the design reviewer's rubric before writing code.
   - **Mandatory Side-by-Side Pixel Check:** Before any UI redesign PR enters review, capture headless Playwright screenshots (`1440px` Light/Dark + `390px` mobile) of BOTH the approved prototype and the live PR route side by side and verify real layout, media, and atmosphere parity.
   - **Clickable Preview on PR 1:** Deploy an isolated preview URL on the very first shell/hero PR (before building PRs 2-8) so the human lead confirms visual direction in 60 seconds, not after a full multi-PR stack finishes review.
+
+### Failure Mode 8: Prose-Rule Amnesia & Unchecked Parallel Starts
+- **How It Happens:** Teams accumulate dozens of prose rules across `AGENTS.md`, skills, and design docs ("don't touch Phase 2", "don't overlap open PRs", "cap WIP", "write a spec first"). Under high concurrency, agents skip or forget the prose and launch colliding PRs in already backed-up areas while real user-funnel validation sits untouched.
+- **Why It's Dangerous:** Prose rules consume context tokens on every turn yet still fail silently right when concurrency is highest.
+- **The Circuit Breaker (2-Second Mechanical Pre-Edit Guard + 1-Page Spec Gate):**
+  - Run `node scripts/guard-pr.mjs --files <paths>` before any edit: mechanically blocks on open-PR file overlaps, active held-path rulings (`.zstack/held-paths.json`), and per-area WIP caps (`<= 3` active PRs) while always permitting `--drain` / `--pr <N>` fixes.
+  - Require a 1-page Spec (`templates/FEATURE-SPEC-TEMPLATE.md`) naming the target user-funnel metric, approved visual target, non-goals, 3-5 acceptance criteria, and pivot/kill signal before writing code for any non-trivial feature.
+  - Surface real-user funnel metrics (activation, Day-7 retention, paid conversion, production errors) above PR counts so engineering output stays anchored to user outcomes.
