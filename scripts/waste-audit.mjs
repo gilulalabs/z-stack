@@ -14,6 +14,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 const HELP_TEXT = `z-stack waste-audit: Forensic Waste Audit Scanner
 
@@ -69,39 +70,60 @@ function tryExec(cmd, cmdArgs) {
   }
 }
 
-function estimateMonthlyCronRuns(cronExpr) {
+// A 30-day month keeps the published simple-schedule counts. Month is read only so an
+// unreadable field still falls back to 30; it does not scale the count, because this model has no year.
+// Day-of-week 7 is Sunday, the same day as 0. When both day fields are set, cron fires on the union,
+// capped at 30, rather than a real calendar.
+function countCronField(field, min, max, mapSevenToSunday) {
+  const values = new Set();
+  const limit = mapSevenToSunday ? 7 : max;
+  for (const raw of field.split(",")) {
+    const part = raw.trim();
+    if (part === "") return null;
+    const slashParts = part.split("/");
+    if (slashParts.length > 2) return null;
+    const range = slashParts[0];
+    const stepText = slashParts.length === 2 ? slashParts[1] : undefined;
+    if (range === "") return null;
+    if (stepText !== undefined && !/^[0-9]+$/.test(stepText)) return null;
+    const step = stepText === undefined ? 1 : Number.parseInt(stepText, 10);
+    if (!(step > 0)) return null;
+
+    let lo = min;
+    let hi = max;
+    if (range !== "*") {
+      const bounds = range.split("-");
+      if (bounds.length > 2 || bounds.some((bound) => !/^[0-9]+$/.test(bound))) return null;
+      lo = Number.parseInt(bounds[0], 10);
+      if (bounds.length === 2) hi = Number.parseInt(bounds[1], 10);
+      else if (stepText === undefined) hi = lo;
+    }
+    if (!Number.isInteger(lo) || !Number.isInteger(hi) || lo > hi || lo < min || hi > limit) return null;
+    for (let value = lo; value <= hi; value += step) {
+      const stored = mapSevenToSunday && value === 7 ? 0 : value;
+      if (stored < min || stored > max) return null;
+      values.add(stored);
+    }
+  }
+  return values.size === 0 ? null : values.size;
+}
+
+export function estimateMonthlyCronRuns(cronExpr) {
   const parts = cronExpr.trim().split(/\s+/);
   if (parts.length < 5) return 30;
-  const [min, hour, dom, , dow] = parts;
-
-  let perHour = 1;
-  if (min === "*") {
-    perHour = 60;
-  } else if (min.startsWith("*/")) {
-    const step = Number.parseInt(min.slice(2), 10);
-    perHour = step > 0 ? Math.floor(60 / step) : 1;
-  } else if (min.includes(",")) {
-    perHour = min.split(",").length;
-  }
-
-  let hoursPerDay = 1;
-  if (hour === "*") {
-    hoursPerDay = 24;
-  } else if (hour.startsWith("*/")) {
-    const step = Number.parseInt(hour.slice(2), 10);
-    hoursPerDay = step > 0 ? Math.floor(24 / step) : 1;
-  } else if (hour.includes(",")) {
-    hoursPerDay = hour.split(",").length;
-  }
+  const [min, hour, dom, month, dow] = parts;
+  const perHour = countCronField(min, 0, 59, false);
+  const hoursPerDay = countCronField(hour, 0, 23, false);
+  const domCount = countCronField(dom, 1, 31, false);
+  const monthCount = countCronField(month, 1, 12, false);
+  const dowCount = countCronField(dow, 0, 7, true);
+  if ([perHour, hoursPerDay, domCount, monthCount, dowCount].includes(null)) return 30;
 
   let daysPerMonth = 30;
-  if (dow !== "*" && dom === "*") {
-    daysPerMonth = dow.includes(",") ? dow.split(",").length * 4 : 4;
-  } else if (dom !== "*") {
-    daysPerMonth = dom.includes(",") ? dom.split(",").length : 1;
-  }
-
-  return perHour * hoursPerDay * daysPerMonth;
+  if (dom === "*" && dow !== "*") daysPerMonth = (dowCount * 30) / 7;
+  else if (dom !== "*" && dow === "*") daysPerMonth = domCount;
+  else if (dom !== "*" && dow !== "*") daysPerMonth = Math.min(30, domCount + (dowCount * 30) / 7);
+  return Math.round(perHour * hoursPerDay * daysPerMonth);
 }
 
 function auditWorktrees(repoRoot) {
@@ -631,4 +653,12 @@ function main() {
   printScorecard(repoRoot, checks);
 }
 
-main();
+function invokedAsCli() {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  return import.meta.url === pathToFileURL(path.resolve(entry)).href;
+}
+
+if (invokedAsCli()) {
+  main();
+}
