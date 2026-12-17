@@ -15,7 +15,7 @@ Coding agents are additive by default, never subtractive. Every bug spawns a new
 Clone the repo and install all **7 skills + 4 zero-dependency Node.js CLI scripts** in one command (plain local file copy, zero hidden hooks, zero network calls):
 
 ```bash
-git clone https://github.com/homaic/z-stack.git
+git clone https://github.com/gilulalabs/z-stack.git
 cd z-stack
 ./install.sh --all --dry-run   # preview exact paths first
 ./install.sh --claude          # or --antigravity, --gemini, --codex, or --all
@@ -49,7 +49,7 @@ Great agent toolkits solve different layers of the engineering stack. **`z-stack
 |---|---|---|---|
 | **Primary Layer** | Single-agent startup shipping pipeline | Engineering craft & fearless subagent rigor | Multi-model, multi-lane fleet operations & anti-drag OS |
 | **Core Problem Solved** | Turning one coding agent into a full founder-grade product team | Eliminating AI slop via high-craft standards, paved roads, and deep verification | Preventing process bloat, branch/worktree collisions, silent memory truncation, and runaway cloud/API burn across parallel agents |
-| **Signature Primitives** | `/office-hours`, `/review`, `/qa`, `/gstack-ship` | `/poteto-mode`, anti-slop craft rules, strict subagent review loops | **50-Commit Boundary Test**, **4 Anti-Drag + 7 Governance Circuit Breakers**, **23-Leak Waste Audit**, **`$0`-Token Truth Bus & PR Watchdog**, **7-Rung Enforcement Ladder** |
+| **Signature Primitives** | `/office-hours`, `/review`, `/qa`, `/gstack-ship` | `/poteto-mode`, anti-slop craft rules, strict subagent review loops | **50-Commit Boundary Test**, **4 Anti-Drag + 11 Governance Circuit Breakers**, **23-Leak Waste Audit**, **3:00 AM Nightly Inefficiency Loop**, **Keychain Zero-Transcript Secrets**, **`$0`-Token Truth Bus & PR Watchdog**, **7-Rung Enforcement Ladder** |
 | **Multi-Model Coordination** | Single-harness workflow focus | Single-session / subagent craft focus | Zero-collision lanes across **Claude Code + Antigravity/Gemini + Codex** via `AGENT-ALIGNMENT.md`, `AGENT-LESSONS.md`, and `handoffs.md` |
 | **Cost & Infra Hygiene** | Out of scope | Out of scope | Hard `$0` API extra-usage caps, filtered AI review configs, local runner routing, `.git/gc.log` & worktree hygiene, `<= 40 KB` context byte ratchets |
 | **How They Stack Together** | Use `gstack` to shape, QA, and ship a feature cleanly | Use `pstack` so every diff meets high-craft engineering standards | Use `z-stack` to coordinate 4-6 parallel lanes across models, kill multi-head drag loops, and audit weekly user share & spend |
@@ -205,7 +205,7 @@ Install into Claude Code, Google Antigravity, Gemini CLI, or Codex with [`./inst
 
 - [`install.sh`](./install.sh) - 1-command installer supporting `--claude`, `--antigravity`, `--gemini`, `--codex`, `--all`, `--dry-run`, and `--uninstall`.
 - [`ESSAY.md`](./ESSAY.md) - **Flagship Essay:** *"How One Founder Runs a Multi-Agent Engineering Org Without Drowning in Process Bloat"* (the 50-commit Boundary Test, the 4 Anti-Drag Circuit Breakers, the Inverse Trust Pyramid, and cutting waste while shipping faster).
-- [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md) - **Practical Playbook:** Full operational specs for the 4 Anti-Drag Circuit Breakers, the complete **27 Forensic Waste Leaks Checklist**, and **Part 5: Eight Multi-Agent Failure Modes & Governance Circuit Breakers** (adding Mechanical Pre-Edit Guards, WIP Caps, and the 1-Page Spec Gate).
+- [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md) - **Practical Playbook:** Full operational specs for the 4 Anti-Drag Circuit Breakers, the complete **27 Forensic Waste Leaks Checklist**, **Part 5: Eleven Multi-Agent Failure Modes & Governance Circuit Breakers** (Shadow Law Bypass, Shared-Host Collateral Damage, Stale-Cache Poisoning, Producer Backpressure, Adversarial Separation of Powers, Cross-Model Bus Asymmetry, Green-Tests Visual Drift, Mechanical Pre-Edit Guard + 1-Page Spec Gate, Blind Clean-Slate Redo, Post-Fan-Out Cohesion Gate, and Keychain Zero-Transcript Secrets + Per-Task Spend Cap), and **Part 6: Continuous Self-Improvement Loops & Modular Runbooks** (3:00 AM Nightly Inefficiency Loop, Unplanned-Bug Auto-Triage, Toggleable Runbooks).
 - [`templates/FEATURE-SPEC-TEMPLATE.md`](./templates/FEATURE-SPEC-TEMPLATE.md) - 1-page Spec + Prototype + Acceptance Criteria + Pivot Signal gate required before non-trivial builds.
 - [`templates/held-paths.example.json`](./templates/held-paths.example.json) - Copy-paste held-path rulings, area rules, and WIP/TTL caps config for `scripts/guard-pr.mjs`.
 - [`runbooks/infinitary/`](./runbooks/infinitary/) - Plug-and-play founder runbooks (`z-stack-guardrails`, `card-context-line`, `fleet-bridge`) for pairing Infinitary with multi-agent CLI fleets (`herdr`).

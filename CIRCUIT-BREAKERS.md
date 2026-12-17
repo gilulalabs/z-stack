@@ -290,9 +290,9 @@ Classify each of the 50 commits into exactly one bucket:
 
 ---
 
-## Part 5: Eight Multi-Agent Failure Modes & Governance Circuit Breakers
+## Part 5: Eleven Multi-Agent Failure Modes & Governance Circuit Breakers
 
-Running multiple autonomous coding models (Claude, Gemini, Codex) on one repo and shared build host creates failure modes that single-agent teams never encounter. These seven governance circuit breakers were learned directly from live near-misses in production.
+Running multiple autonomous coding models (Claude, Gemini, Codex) on one repo and shared build host creates failure modes that single-agent teams never encounter. These eleven governance circuit breakers were learned directly from live production near-misses and multi-model orchestration benchmarks.
 
 ### Failure Mode 1: Shadow Law Bypass (Out-of-Repo "Override" Files)
 - **How It Happens:** When a canonical planning or rules doc inside git goes stale, a well-meaning agent creates a fresh "live plan" or "override" markdown file *outside* the repo (in a local ops directory or wiki) and instructs other agents to obey it above `AGENTS.md` / `CLAUDE.md` / repo rulings.
@@ -351,3 +351,34 @@ Running multiple autonomous coding models (Claude, Gemini, Codex) on one repo an
   - Run `node scripts/guard-pr.mjs --files <paths>` before any edit: mechanically blocks on open-PR file overlaps, active held-path rulings (`.zstack/held-paths.json`), and per-area WIP caps (`<= 3` active PRs) while always permitting `--drain` / `--pr <N>` fixes.
   - Require a 1-page Spec (`templates/FEATURE-SPEC-TEMPLATE.md`) naming the target user-funnel metric, approved visual target, non-goals, 3-5 acceptance criteria, and pivot/kill signal before writing code for any non-trivial feature.
   - Surface real-user funnel metrics (activation, Day-7 retention, paid conversion, production errors) above PR counts so engineering output stays anchored to user outcomes.
+
+### Failure Mode 9: Anchored Model Redos (Biased Cross-Model Comparison)
+- **How It Happens:** Model A produces a mediocre spec, UX prototype, or analysis. The founder asks Model B for a stronger version, and the harness hands Model B Model A's draft to "improve". Model B anchors on Model A's framing and reproduces the same blind spots.
+- **Why It's Dangerous:** Cross-model diversity is wasted if the second model is contaminated by the first model's mistakes. You pay twice the tokens to get the same local minimum.
+- **The Circuit Breaker (Blind Clean-Slate Redo):**
+  - Whenever asking a second model to redo or compete with another model's attempt, **start Model B from a clean slate** with only the raw requirements, target prototype, and constraints. Never let it read Model A's failed draft or report.
+  - Use high-judgment models (e.g., Fable / Opus / Gemini Pro-High) for specs, taste, and adversarial grading; use fast, quota-efficient models (e.g., Astra / Flash / Sonnet) for parallel fan-out execution of *already-approved* specs.
+
+### Failure Mode 10: Disconnected Parallel Fan-Out ("N Good Pieces, Broken Journey")
+- **How It Happens:** A fleet fans out 6 to 24 independent parallel tasks (e.g., multi-page website redesigns, multi-step onboarding stacks, or modular feature sets). Each individual PR passes unit tests and merges cleanly, but transitions, shared state, and progression across the combined journey don't line up.
+- **Why It's Dangerous:** Parallelism accelerates per-piece throughput while hiding cross-piece seam bugs until real users hit them.
+- **The Circuit Breaker (Mandatory Post-Fan-Out Cohesion Gate):**
+  - Whenever `>= 3` parallel PRs or tasks build parts of a single user journey, schedule an explicit **Cohesion Pass** task that depends on all parallel pieces and verifies end-to-end transitions, shared contracts, and visual/copy consistency before public launch.
+  - Pair with **Per-Step Rigor Dialing** (`Quick` / `Default` / `Careful`): reserve full adversarial review + live browser end-to-end validation (`Careful`) for nuclear paths (DB, auth, billing, safety, core UI kit) so verification bandwidth stays focused where mistakes hurt most.
+
+### Failure Mode 11: Plaintext `.env` Secret Exposure & Runaway Task Spend
+- **How It Happens:** Deploy tokens and third-party API keys sit in plaintext `.env` files inside the workspace where any coding agent can read them into LLM transcripts or HTTP payloads. Meanwhile, an unsupervised worker loop burns through half the team's weekly token quota retrying a stuck task.
+- **Why It's Dangerous:** Once a secret enters an agent transcript, it is effectively leaked; and one runaway retry loop can starve an entire multi-agent fleet of quota for days.
+- **The Circuit Breaker (Keychain-Brokered Zero-Transcript Secrets + Per-Task Spend Cap):**
+  - **Zero-Transcript Secrets:** Store deploy and production API keys in the OS keychain (or a scoped secret broker), never in workspace `.env` files. Agents request a secret by name per task; the harness injects it into the subprocess after explicit approval without the LLM ever seeing the raw string.
+  - **Per-Task Spend Circuit Breaker:** Enforce a hard per-task spend/token cap (e.g., `$50` equivalent or explicit token ceiling) that pauses any single task and asks the founder before continuing.
+
+---
+
+## Part 6: Continuous Self-Improvement Loops & Modular Runbooks (`v0.4.0`)
+
+Beyond static checks, high-velocity fleets stay sharp with three lightweight operational loops:
+
+1. **The 3:00 AM Nightly Inefficiency Loop:** Run an automated daily audit over the past 24 hours across all active projects and lanes to surface: (a) what slowed the founder down, (b) which tasks or retries burned wasted tokens, and (c) concrete mechanical fixes to propose in the morning inbox. Replaces manual founder `/sweep` chases.
+2. **Unplanned-Bug Auto-Triage:** When a worker discovers an unrelated bug mid-task, it MUST neither scope-creep its current PR nor drop the bug on the floor. Important bugs auto-file a separate reproduced task; low-priority nits go straight to the backlog.
+3. **Toggleable Modular Runbooks:** Package recurring engineering behaviors (before/after visual proof, a 7-dimension risk radar, pre-edit guard, careful rigor, batch PRs) as modular on/off runbooks so any harness (Claude Code, Antigravity, Infinitary, Codex) can toggle them per project without editing monolithic prompt files. The risk radar rates each change low, medium or high on seven dimensions: blast radius, behavior, undo, evidence, sensitivity, novelty and dependencies.
