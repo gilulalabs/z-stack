@@ -154,6 +154,9 @@ export function buildTtlList({ openPrs = [], config = {}, nowMs = Date.now() }) 
   return { ttlHours, count: rows.length, rows };
 }
 
+// Journey flags belong to a journey project's own guard. This copy refuses them so a build never gets a silent pass.
+const JOURNEY_FLAGS = new Set(['--step', '--journey-task', '--repair']);
+
 function parseArgs(argv) {
   const out = {
     files: [],
@@ -183,6 +186,10 @@ function parseArgs(argv) {
     else if (a === '--ttl') out.ttl = true;
     else if (a === '--json') out.json = true;
     else if (a === '--fresh') out.fresh = true;
+    else if (JOURNEY_FLAGS.has(a)) {
+      console.error(`guard-pr: ${a} is not supported by this copy of the guard. Journey projects run their own guard, which accepts --step, --journey-task and --repair. Nothing was checked.`);
+      process.exit(2);
+    }
     else if (a === '--help' || a === '-h') {
       console.log(
         'z-stack guard-pr: Mechanical Pre-Edit & Pre-PR Guard\n\n' +
