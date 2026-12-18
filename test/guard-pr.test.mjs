@@ -1,6 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { evaluateGuard, buildTtlList } from '../scripts/guard-pr.mjs';
+
+const guardPath = fileURLToPath(new URL('../scripts/guard-pr.mjs', import.meta.url));
+
+for (const flag of ['--step', '--journey-task', '--repair']) {
+  test(`refuses ${flag} loudly instead of passing silently`, () => {
+    const args = flag === '--repair' ? [guardPath, '--files', 'a.md', flag] : [guardPath, '--files', 'a.md', flag, 'J1:4'];
+    const res = spawnSync(process.execPath, args, { encoding: 'utf8' });
+    assert.equal(res.status, 2);
+    assert.match(res.stderr, new RegExp(`${flag} is not supported`));
+    assert.equal(res.stdout, '');
+  });
+}
 
 const sampleConfig = {
   wipCaps: { perArea: 3, global: 6, ttlHours: 48 },
