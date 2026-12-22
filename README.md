@@ -12,7 +12,7 @@ Coding agents are additive by default, never subtractive. Every bug spawns a new
 
 ## Quick Install (Claude Code, Antigravity, Gemini CLI & Codex)
 
-Clone the repo and install all **7 skills + 4 zero-dependency Node.js CLI scripts** in one command (plain local file copy, zero hidden hooks, zero network calls):
+Clone the repo and install all **7 skills + 6 zero-dependency Node.js CLI scripts** in one command (plain local file copy, zero hidden hooks, zero network calls):
 
 ```bash
 git clone https://github.com/gilulalabs/z-stack.git
@@ -191,7 +191,7 @@ Install into Claude Code, Google Antigravity, Gemini CLI, or Codex with [`./inst
 | [`z-weekly-gc`](./skills/z-weekly-gc/SKILL.md) | Run the 15-minute Monday Garbage-Collection ritual (worktree/disk cleanup, CI run-count audit, context-file byte ratchet, stale-lesson retirement). |
 | [`z-ship-clean`](./skills/z-ship-clean/SKILL.md) | Execute disciplined PR hygiene (isolated detached `/tmp/wt-*` worktree, `< 400L` non-test diff ceiling, revert-verified tests, zero temp-dir residue). |
 
-### 5 Runnable Zero-Dependency CLI Scripts (`scripts/`)
+### 6 Runnable Zero-Dependency CLI Scripts (`scripts/`)
 
 | Script | Usage | What It Does |
 |---|---|---|
@@ -200,6 +200,7 @@ Install into Claude Code, Google Antigravity, Gemini CLI, or Codex with [`./inst
 | [`scripts/waste-audit.mjs`](./scripts/waste-audit.mjs) | `node scripts/waste-audit.mjs [repo-path] [--json]` | Audits any local git repo for worktree pileups, `.git/gc.log`, remote branches, `.github/workflows` crons, AI review filter configs, context-doc byte weight, serverless crons, and disk headroom. |
 | [`scripts/sync-truth-bus.mjs`](./scripts/sync-truth-bus.mjs) | `node scripts/sync-truth-bus.mjs --out-dir <dir> [--repo <path>]` | Deterministically compiles repo state, `AGENT-ALIGNMENT.md`, `AGENT-LESSONS.md`, and `handoffs.md` into `brief.json`, `alignment.json`, and `lessons.json` at `$0` LLM tokens. |
 | [`scripts/pr-watchdog.mjs`](./scripts/pr-watchdog.mjs) | `node scripts/pr-watchdog.mjs [--repo owner/name] [--branch-prefix p/] [--out file]` | Runs on a `$0`-token timer to separate real actionable blockers (merge conflicts + unanswered cross-agent handoffs) from clean PRs waiting in a review queue (`--stale-hours 8`). |
+| [`scripts/rule-command.mjs`](./scripts/rule-command.mjs) | `node scripts/rule-command.mjs <info\|list\|place\|route\|remove\|check\|done> --agent <name> --model model.json '<json>'` | The one door to a model several agents share: refuses a rule break with the rule and a reason and changes nothing, reports clashes with the lower-priority run as the mover, and logs every try to `run_log.jsonl`. |
 
 ### Installer, Playbooks & Templates
 
@@ -208,6 +209,7 @@ Install into Claude Code, Google Antigravity, Gemini CLI, or Codex with [`./inst
 - [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md) - **Practical Playbook:** Full operational specs for the 4 Anti-Drag Circuit Breakers, the complete **27 Forensic Waste Leaks Checklist**, **Part 5: Eleven Multi-Agent Failure Modes & Governance Circuit Breakers** (Shadow Law Bypass, Shared-Host Collateral Damage, Stale-Cache Poisoning, Producer Backpressure, Adversarial Separation of Powers, Cross-Model Bus Asymmetry, Green-Tests Visual Drift, Mechanical Pre-Edit Guard + 1-Page Spec Gate, Blind Clean-Slate Redo, Post-Fan-Out Cohesion Gate, and Keychain Zero-Transcript Secrets + Per-Task Spend Cap), and **Part 6: Continuous Self-Improvement Loops & Modular Runbooks** (3:00 AM Nightly Inefficiency Loop, Unplanned-Bug Auto-Triage, Toggleable Runbooks).
 - [`templates/FEATURE-SPEC-TEMPLATE.md`](./templates/FEATURE-SPEC-TEMPLATE.md) - 1-page Spec + Prototype + Acceptance Criteria + Pivot Signal gate required before non-trivial builds.
 - [`templates/held-paths.example.json`](./templates/held-paths.example.json) - Copy-paste held-path rulings, area rules, and WIP/TTL caps config for `scripts/guard-pr.mjs`.
+- [`templates/rule-command/`](./templates/rule-command/README.md) - Rule command template for agents sharing one model: the contract, example rules and model (a house's pipes, ducts and cables), and the brief to paste for each agent, for `scripts/rule-command.mjs`.
 - [`runbooks/infinitary/`](./runbooks/infinitary/) - Plug-and-play founder runbooks (`z-stack-guardrails`, `card-context-line`, `fleet-bridge`) for pairing Infinitary with multi-agent CLI fleets (`herdr`).
 - [`templates/AGENT-ALIGNMENT.template.md`](./templates/AGENT-ALIGNMENT.template.md) - Copy-paste multi-agent alignment contract (4-Bucket Law, Gate Table, Non-Overlapping Lane Matrix, 15-Second Pre-Flight, Hard Invariants).
 - [`templates/AGENT-LESSONS.template.md`](./templates/AGENT-LESSONS.template.md) - Copy-paste cross-agent continual-learning ledger with a built-in Retirement Ledger for closing bug classes.
