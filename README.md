@@ -21,6 +21,8 @@ cd z-stack
 ./install.sh --claude          # or --antigravity, --gemini, --codex, or --all
 ```
 
+Re-running the installer or `--uninstall` never deletes your edits: a skill folder or script that changed after the installer copied it, or that it cannot prove it copied, is left as it is and named in a `kept` line. Move it aside and re-run to get the shipped version. The installer records what it copied in a `.z-stack-manifest` file in each skill folder and in the scripts folder.
+
 ### Run in 10 Seconds (Zero Dependencies)
 
 No `npm install`, no API keys, and `$0` LLM tokens. Point the bundled scripts at any local git repo right now:
@@ -204,7 +206,7 @@ Install into Claude Code, Google Antigravity, Gemini CLI, or Codex with [`./inst
 
 ### Installer, Playbooks & Templates
 
-- [`install.sh`](./install.sh) - 1-command installer supporting `--claude`, `--antigravity`, `--gemini`, `--codex`, `--all`, `--dry-run`, and `--uninstall`.
+- [`install.sh`](./install.sh) - 1-command installer supporting `--claude`, `--antigravity`, `--gemini`, `--codex`, `--all`, `--dry-run`, and `--uninstall`; it keeps any skill folder or script you edited.
 - [`ESSAY.md`](./ESSAY.md) - **Flagship Essay:** *"How One Founder Runs a Multi-Agent Engineering Org Without Drowning in Process Bloat"* (the 50-commit Boundary Test, the 4 Anti-Drag Circuit Breakers, the Inverse Trust Pyramid, and cutting waste while shipping faster).
 - [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md) - **Practical Playbook:** Full operational specs for the 4 Anti-Drag Circuit Breakers, the complete **27 Forensic Waste Leaks Checklist**, **Part 5: Eleven Multi-Agent Failure Modes & Governance Circuit Breakers** (Shadow Law Bypass, Shared-Host Collateral Damage, Stale-Cache Poisoning, Producer Backpressure, Adversarial Separation of Powers, Cross-Model Bus Asymmetry, Green-Tests Visual Drift, Mechanical Pre-Edit Guard + 1-Page Spec Gate, Blind Clean-Slate Redo, Post-Fan-Out Cohesion Gate, and Keychain Zero-Transcript Secrets + Per-Task Spend Cap), and **Part 6: Continuous Self-Improvement Loops & Modular Runbooks** (3:00 AM Nightly Inefficiency Loop, Unplanned-Bug Auto-Triage, Toggleable Runbooks).
 - [`templates/FEATURE-SPEC-TEMPLATE.md`](./templates/FEATURE-SPEC-TEMPLATE.md) - 1-page Spec + Prototype + Acceptance Criteria + Pivot Signal gate required before non-trivial builds.
