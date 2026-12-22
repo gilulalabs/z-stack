@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "note": "Example rules for four agents laying a house's pipes, ducts and cables. The numbers are illustrative, not a building code: a licensed engineer checks any real design.",
+  "systems": {
+    "sewer": { "owner": "plumbing", "minSlope": 0.02 },
+    "gas": { "owner": "gas" },
+    "ventilation": { "owner": "hvac" },
+    "heating": { "owner": "hvac" },
+    "water": { "owner": "plumbing" },
+    "power": { "owner": "electrical" }
+  },
+  "priority": ["sewer", "gas", "ventilation", "heating", "water", "power"],
+  "clearance": {
+    "defaultMm": 25,
+    "pairs": [
+      { "systems": ["gas", "power"], "mm": 100, "refuse": true },
+      { "systems": ["gas", "*"], "mm": 50, "refuse": true }
+    ]
+  },
+  "keepOut": [
+    { "zoneKinds": ["door", "window", "open"], "systems": "*" },
+    { "zoneKinds": ["floor-void", "ceiling-void"], "systems": ["gas"] }
+  ]
+}

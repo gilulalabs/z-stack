@@ -33,7 +33,7 @@ UNINSTALL=0
 
 usage() {
   cat <<EOF
-z-stack installer: Install the 7 z-stack skills + 4 zero-dependency CLI scripts.
+z-stack installer: Install the 7 z-stack skills + the zero-dependency CLI scripts.
 
 Usage:
   ./install.sh [targets...] [options]
@@ -51,8 +51,8 @@ Options:
   -h, --help      Show this help message
 
 Scripts:
-  CLI scripts (boundary-test.mjs, waste-audit.mjs, sync-truth-bus.mjs, pr-watchdog.mjs) are
-  also synced to ${SCRIPTS_DEST} so installed skills work from any repo.
+  Every CLI script in scripts/ is also synced to ${SCRIPTS_DEST} so installed
+  skills work from any repo.
 
 Examples:
   ./install.sh --claude
@@ -164,7 +164,7 @@ sync_scripts() {
     mkdir -p "${SCRIPTS_DEST}"
     cp "${SCRIPTS_SRC}"/*.mjs "${SCRIPTS_DEST}/"
     chmod +x "${SCRIPTS_DEST}"/*.mjs
-    echo "  installed boundary-test.mjs, waste-audit.mjs, sync-truth-bus.mjs, pr-watchdog.mjs -> ${SCRIPTS_DEST}/"
+    echo "  installed $(cd "${SCRIPTS_SRC}" && echo *.mjs) -> ${SCRIPTS_DEST}/"
   fi
 }
 

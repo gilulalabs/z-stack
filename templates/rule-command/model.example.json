@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "note": "Example shell of a one-room 10 x 8 m house. room-air is the open air of the room: runs keep within 300 mm of a wall or go in the floor or ceiling void.",
+  "units": "mm (x east, y north, z up; floor at z 0)",
+  "bounds": { "min": [0, 0, -300], "max": [10000, 8000, 2900] },
+  "zones": [
+    { "id": "room-air", "kind": "open", "min": [300, 300, 0], "max": [9700, 7700, 2600] },
+    { "id": "front-door", "kind": "door", "min": [4500, 0, 0], "max": [5400, 300, 2100] },
+    { "id": "kitchen-window", "kind": "window", "min": [7000, 7700, 900], "max": [8500, 8000, 2100] },
+    { "id": "floor-void", "kind": "floor-void", "min": [0, 0, -300], "max": [10000, 8000, 0] },
+    { "id": "ceiling-void", "kind": "ceiling-void", "min": [0, 0, 2600], "max": [10000, 8000, 2900] }
+  ],
+  "items": [],
+  "runs": []
+}
