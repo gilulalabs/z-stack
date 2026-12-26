@@ -135,3 +135,14 @@ test('a script installed before manifests existed is kept on uninstall when edit
   assert.equal(read(z.script('waste-audit.mjs')), edited);
   assert.equal(fs.existsSync(z.script('guard-pr.mjs')), false);
 });
+
+// Intent: the founder asked for the proof, screenshot, seed, earlier-call and claim-check
+// guides to be installable skills, and a folder missing from install.sh's list never installs.
+test('install copies every skill the repo ships', (t) => {
+  const z = setup(t);
+  z.install();
+
+  for (const name of fs.readdirSync(path.join(z.repo, 'skills'))) {
+    assert.equal(read(z.skill(name)), read(path.join(z.repo, 'skills', name, 'SKILL.md')), name);
+  }
+});

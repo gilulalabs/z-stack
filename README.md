@@ -12,7 +12,7 @@ Coding agents are additive by default, never subtractive. Every bug spawns a new
 
 ## Quick Install (Claude Code, Antigravity, Gemini CLI & Codex)
 
-Clone the repo and install all **7 skills + 6 zero-dependency Node.js CLI scripts** in one command (plain local file copy, zero hidden hooks, zero network calls):
+Clone the repo and install all **12 skills + 6 zero-dependency Node.js CLI scripts** in one command (plain local file copy, zero hidden hooks, zero network calls):
 
 ```bash
 git clone https://github.com/gilulalabs/z-stack.git
@@ -179,7 +179,7 @@ No synthetic benchmarks. The figures below come from our live engineering repo, 
 
 ## What's Inside This Repo
 
-### 7 Installable Agent Skills (`skills/`)
+### 12 Installable Agent Skills (`skills/`)
 
 Install into Claude Code, Google Antigravity, Gemini CLI, or Codex with [`./install.sh`](./install.sh):
 
@@ -192,6 +192,11 @@ Install into Claude Code, Google Antigravity, Gemini CLI, or Codex with [`./inst
 | [`z-lesson-capture`](./skills/z-lesson-capture/SKILL.md) | Maintain a cross-agent continual-learning ledger (`[L<n>]`) with mandatory retirement criteria so prose shrinks whenever root causes are promoted to code checks. |
 | [`z-weekly-gc`](./skills/z-weekly-gc/SKILL.md) | Run the 15-minute Monday Garbage-Collection ritual (worktree/disk cleanup, CI run-count audit, context-file byte ratchet, stale-lesson retirement). |
 | [`z-ship-clean`](./skills/z-ship-clean/SKILL.md) | Execute disciplined PR hygiene (isolated detached `/tmp/wt-*` worktree, `< 400L` non-test diff ceiling, revert-verified tests, zero temp-dir residue). |
+| [`z-proof-checks`](./skills/z-proof-checks/SKILL.md) | Make a test, check or shell loop tell the truth: see it fail, confirm it ran on the right commit, and read the thing instead of a status. |
+| [`z-screenshot-proof`](./skills/z-screenshot-proof/SKILL.md) | Take and read screenshots that could have shown the fault: fixed elements, tall pages, mocks, saved clicks and dark themes. |
+| [`z-seed-undo-sql`](./skills/z-seed-undo-sql/SKILL.md) | Write seed and undo SQL for a local or throwaway database that leaves nothing behind. |
+| [`z-before-asking`](./skills/z-before-asking/SKILL.md) | Find the founder's earlier decisions before asking them a question or showing them work. |
+| [`z-link-claim-check`](./skills/z-link-claim-check/SKILL.md) | Check a shared link's model, account, cost and license claims before acting on it. |
 
 ### 6 Runnable Zero-Dependency CLI Scripts (`scripts/`)
 
@@ -208,7 +213,7 @@ Install into Claude Code, Google Antigravity, Gemini CLI, or Codex with [`./inst
 
 - [`install.sh`](./install.sh) - 1-command installer supporting `--claude`, `--antigravity`, `--gemini`, `--codex`, `--all`, `--dry-run`, and `--uninstall`; it keeps any skill folder or script you edited.
 - [`ESSAY.md`](./ESSAY.md) - **Flagship Essay:** *"How One Founder Runs a Multi-Agent Engineering Org Without Drowning in Process Bloat"* (the 50-commit Boundary Test, the 4 Anti-Drag Circuit Breakers, the Inverse Trust Pyramid, and cutting waste while shipping faster).
-- [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md) - **Practical Playbook:** Full operational specs for the 4 Anti-Drag Circuit Breakers, the complete **27 Forensic Waste Leaks Checklist**, **Part 5: Eleven Multi-Agent Failure Modes & Governance Circuit Breakers** (Shadow Law Bypass, Shared-Host Collateral Damage, Stale-Cache Poisoning, Producer Backpressure, Adversarial Separation of Powers, Cross-Model Bus Asymmetry, Green-Tests Visual Drift, Mechanical Pre-Edit Guard + 1-Page Spec Gate, Blind Clean-Slate Redo, Post-Fan-Out Cohesion Gate, and Keychain Zero-Transcript Secrets + Per-Task Spend Cap), and **Part 6: Continuous Self-Improvement Loops & Modular Runbooks** (3:00 AM Nightly Inefficiency Loop, Unplanned-Bug Auto-Triage, Toggleable Runbooks).
+- [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md) - **Practical Playbook:** Full operational specs for the 4 Anti-Drag Circuit Breakers, the complete **27 Forensic Waste Leaks Checklist**, **Part 5: Eleven Multi-Agent Failure Modes & Governance Circuit Breakers** (Shadow Law Bypass, Shared-Host Collateral Damage, Stale-Cache Poisoning, Producer Backpressure, Adversarial Separation of Powers, Cross-Model Bus Asymmetry, Green-Tests Visual Drift, Mechanical Pre-Edit Guard + 1-Page Spec Gate, Blind Clean-Slate Redo, Post-Fan-Out Cohesion Gate, and Keychain Zero-Transcript Secrets + Per-Task Spend Cap), **Part 6: Continuous Self-Improvement Loops & Modular Runbooks** (3:00 AM Nightly Inefficiency Loop, Unplanned-Bug Auto-Triage, Toggleable Runbooks), and **Part 7: Proof Rules** (nine rules for tests, screenshots, test data, all-clears, earlier calls, package warnings, repeated checks and waits).
 - [`templates/FEATURE-SPEC-TEMPLATE.md`](./templates/FEATURE-SPEC-TEMPLATE.md) - 1-page Spec + Prototype + Acceptance Criteria + Pivot Signal gate required before non-trivial builds.
 - [`templates/PUSH-SHEET.template.md`](./templates/PUSH-SHEET.template.md) - Copy-paste sheet for a production database change a person runs by hand: migration, order, dry run, check and undo.
 - [`templates/held-paths.example.json`](./templates/held-paths.example.json) - Copy-paste held-path rulings, area rules, and WIP/TTL caps config for `scripts/guard-pr.mjs`.
@@ -222,7 +227,7 @@ Install into Claude Code, Google Antigravity, Gemini CLI, or Codex with [`./inst
 
 ## 15-Minute Quick Start
 
-You can adopt z-stack piecemeal or install all 7 skills at once:
+You can adopt z-stack piecemeal or install all 12 skills at once:
 
 1. **Install the skills & scripts:**
    ```bash

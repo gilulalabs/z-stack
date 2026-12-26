@@ -114,7 +114,7 @@ The instant any PR reaches **Head #3** or waits **90 minutes** in CI/review gate
 Never let an agent silently grind through Heads #4 through #9 overnight.
 
 ### Circuit Breaker 2: Automatic Test-Only / Non-App Carry-Over
-Whenever a deterministic `git diff` between the approved commit and the new head proves **zero lines changed in app, migration, or security paths** (test files or test config only), **all existing approvals carry over automatically**: code review, design grade, real-app visual stills, security read, and founder merge approval. Run one fast CI pass and merge. Never re-run two hours of walks on byte-identical application code.
+Whenever a deterministic `git diff` between the approved commit and the new head proves **zero lines changed in app, migration, or security paths** (test files or test config only), **all existing approvals carry over automatically**: code review, design grade, real-app visual stills, security read, and founder merge approval. Run one fast CI pass and merge. Never re-run two hours of walks on byte-identical application code. A commit that deletes, skips or loosens a test or check is the exception: it carries nothing over.
 
 ### Circuit Breaker 3: Strict Two-Tier Gates (Nuclear vs Fast)
 Not every diff carries the same blast radius:

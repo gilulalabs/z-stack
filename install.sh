@@ -24,6 +24,11 @@ SKILLS=(
   "z-lesson-capture"
   "z-weekly-gc"
   "z-ship-clean"
+  "z-proof-checks"
+  "z-screenshot-proof"
+  "z-seed-undo-sql"
+  "z-before-asking"
+  "z-link-claim-check"
 )
 
 INSTALL_CLAUDE=0
@@ -37,7 +42,7 @@ KEPT_COUNT=0
 
 usage() {
   cat <<EOF
-z-stack installer: Install the 7 z-stack skills + the zero-dependency CLI scripts.
+z-stack installer: Install the 12 z-stack skills + the zero-dependency CLI scripts.
 
 Usage:
   ./install.sh [targets...] [options]
