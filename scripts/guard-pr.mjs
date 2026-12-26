@@ -198,6 +198,9 @@ export function buildTtlList({ openPrs = [], config = {}, nowMs = Date.now() }) 
   return { ttlHours, count: rows.length, rows };
 }
 
+// gh's own reason is the last line of its stderr; the error message repeats the whole command above it.
+const reasonOf = (err) => String(err.stderr || err.message).trim().split('\n').pop();
+
 // Release numbers come from the host: a local clone's release ref can be stale and report a gap that is not there.
 export function readRelease({ config, ghApi, repoDir = process.cwd(), nowMs = Date.now() }) {
   if (!config.releaseLimits) return {};
@@ -207,7 +210,7 @@ export function readRelease({ config, ghApi, repoDir = process.cwd(), nowMs = Da
   try {
     release.ahead = ghApi(`compare/${limits.releaseBranch}...${limits.mainBranch}`).ahead_by;
   } catch (err) {
-    release.unread.push(`Release gap unknown: could not compare ${limits.releaseBranch} with ${limits.mainBranch} (${err.message}).`);
+    release.unread.push(`Release gap unknown: could not compare ${limits.releaseBranch} with ${limits.mainBranch} (${reasonOf(err)}).`);
   }
 
   if (limits.mainChecks.length) {
@@ -222,7 +225,7 @@ export function readRelease({ config, ghApi, repoDir = process.cwd(), nowMs = Da
         else if (FAILED_CONCLUSIONS.has(latest.conclusion)) release.failing.push(name);
       }
     } catch (err) {
-      release.unread.push(`Checks on ${limits.mainBranch} unknown: could not read its runs (${err.message}).`);
+      release.unread.push(`Checks on ${limits.mainBranch} unknown: could not read its runs (${reasonOf(err)}).`);
     }
   }
 
