@@ -39,6 +39,7 @@ Last updated: `YYYY-MM-DD HH:MM UTC` | Live JSON: `<path-or-url-to-lessons.json>
 - **[L10 | YYYY-MM-DD | Worktrees]** *Detached Builds & Zero Residue:* Build automated PRs in isolated detached temp worktrees (`/tmp/wt-<slug>`), push `HEAD:refs/heads/<branch>`, and remove the worktree immediately (`0` temp worktrees left on disk). Never modify a branch checked out by another active agent.
 - **[L11 | YYYY-MM-DD | Sync]** *Zero-Token Handoff Bus:* After opening, curing, or closing a PR, append a 1-line receipt to `ops/handoffs.md` and run the local deterministic sync script (`$0` LLM tokens) so all other agents and dashboards see the update immediately.
 - **[L12 | YYYY-MM-DD | Prod Boundary]** *Production Mutations Are Human-Hand-Only:* Never modify production environment variables or run production database migrations autonomously. Produce an exact copy-paste verification sheet for the human lead.
+- **[L13 | YYYY-MM-DD | Context]** *Send Independent Reads Together:* Every turn sends the whole session again, so send reads that do not need each other's answer in one turn. Check: count turns that make exactly one read-only call (Read, `grep`, `cat`, `ls`), week over week; the count should fall.
 
 ---
 
