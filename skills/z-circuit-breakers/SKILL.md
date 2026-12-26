@@ -15,7 +15,7 @@ Before adding ANY new doc, memory note, CI gate, or workflow rule, answer two qu
    - **Rung 1 - Structure:** Make the wrong thing impossible by architecture or single UI/data door.
    - **Rung 2 - Database & Types:** Postgres constraints, RLS policies, strict compile-time types.
    - **Rung 3 - Check, Lint, or Hook:** Fail-closed pre-tool hook or fast lint naming the exact fix.
-   - **Rung 4 - Real-Backend Test:** Seeded E2E test against a real DB (no mocks as sole proof).
+   - **Rung 4 - Real-Backend Test:** Seeded E2E test against a real DB (no mocks as sole proof). For a source with no official API or sandbox, dated recordings of its real replies count; hand-written replies do not.
    - **Rung 5 - Deterministic Script:** Single-command `$0`-token state reader or JSON generator.
    - **Rung 6 - On-Demand Skill:** Named procedure loaded only when needed.
    - **Rung 7 - Prose (Last Resort):** Taste and judgment only, under a strict `<= 40 KB` always-loaded cap.
@@ -32,6 +32,11 @@ Before adding ANY new doc, memory note, CI gate, or workflow rule, answer two qu
   1. **Split:** Move the edge case or cosmetic failure to a P2 follow-up PR and merge the core change.
   2. **Simplify:** Replace brittle dynamic JS/layout logic with plain CSS or simpler deterministic code.
   3. **Carry:** If the failure is unrelated or cosmetic, carry unchanged approvals and proceed.
+
+#### Beside Breaker 1: Score Stall
+- **Judging:** Two fresh judges score each round from `0` to `10` against the same target, blind to each other, to earlier scores and to what changed. The **lower** score counts, so one generous judge cannot pass the work.
+- **Trigger:** Two rounds in a row each raise the counted score by less than `1` point.
+- **Mandatory Action:** Change the approach or ship what passes its checks. The same notes again move nothing.
 
 ### Circuit Breaker 2: Automatic Test-Only / Non-App Carry-Over
 - **Trigger:** A new commit on an already-reviewed PR only touches tests, fixtures, or test config.
@@ -58,10 +63,10 @@ Before adding ANY new doc, memory note, CI gate, or workflow rule, answer two qu
 4. **Hard WIP Caps & Drain Freezes:** Pause net-new PR creation whenever the verification/merge queue backs up; only CI/conflict cures on open PRs run during drain.
 5. **Adversarial Separation of Powers (`Builder != Reviewer != Lawgiver`):** Never let one session write code, rewrite governance law, and approve its own merge.
 6. **Artifact-Driven, Model-Agnostic Review Queue:** Discover ready PRs strictly from verifiable repo/CI artifacts (green preflight + clean merge tree + missing review stamp at head), never vendor-specific chat sockets, and parse all verdicts fail-closed.
-7. **Visual Parity & Preview-on-PR-1 Gate:** Retire superseded layout rulings before coding; split visual redesigns vertically instead of shrinking craft to fit a PR cap; require side-by-side prototype vs. PR Playwright screenshots before review; deploy a clickable isolated preview on PR 1 before building PRs 2-8.
+7. **Visual Parity & Preview-on-PR-1 Gate:** Retire superseded layout rulings before coding; split visual redesigns vertically instead of shrinking craft to fit a PR cap; require side-by-side prototype vs. PR Playwright screenshots before review; deploy a clickable isolated preview on PR 1 before building PRs 2-8. After a second written description fails to fix a visual bug, send a screen recording.
 8. **Mechanical Pre-Edit Guard + 1-Page Spec Gate:** Run `scripts/guard-pr.mjs` before the first edit and write a 1-page spec before any non-trivial feature.
 9. **Blind Clean-Slate Redo:** Give a second model only the requirements, never the first model's failed attempt.
-10. **Post-Fan-Out Cohesion Gate:** When `>= 3` parallel pieces make one user journey, verify the whole journey before launch.
+10. **Post-Fan-Out Cohesion Gate:** When `>= 3` parallel pieces make one user journey, verify the whole journey before launch. Before those builders start, write down each part's files and the messages between parts (`templates/CONTRACT.template.md` in the z-stack repo).
 11. **Zero-Transcript Secrets + Per-Task Spend Cap:** Agents request secrets by name without reading values, and a runaway task pauses at its cap.
 
 ## Output Format

@@ -18,6 +18,15 @@ High-rigor multi-agent fleets naturally accumulate dozens of quality brakes and 
   3. **Carry:** If the failure is unrelated or cosmetic, carry unchanged approvals and proceed.
 - **Dashboard Pairing:** Surface a live **2-Strike Drift Radar** on your mission control screen highlighting any PR with `>= 3` heads or `> 60 min` age in review.
 
+#### Beside Breaker 1: The Score Stall
+
+For work where agents push a quality score up, such as how closely a screen matches an approved still.
+
+- **Two blind judges:** Each round, two fresh judges score the result from `0` to `10` against the same target. Neither sees the other's score, earlier scores or what changed. The **lower** score counts. This prevents a builder, or one generous judge, from passing work that is not there.
+- **Trigger:** Two rounds in a row each raise the counted score by less than `1` point.
+- **Action:** Change the approach (another method, reference or technique) or ship what passes your checks. Sending the same notes again burns rounds that move nothing.
+- **Source:** [Meng To's Andon build video](https://youtu.be/aSYzO2FGMpU): the score climbed from about 4 to about 6, then stopped.
+
 ---
 
 ### Circuit Breaker 2: Automatic Test-Only / Non-App Carry-Over
@@ -354,6 +363,7 @@ Running multiple autonomous coding models (Claude, Gemini, Codex) on one repo an
 - **The Circuit Breaker (Visual Parity & Preview-on-PR-1 Gate):**
   - **Retire Before You Replace:** Amend the superseded layout ruling and pin the exact prototype file/still as the design reviewer's rubric before writing code.
   - **Mandatory Side-by-Side Pixel Check:** Before any UI redesign PR enters review, capture headless Playwright screenshots (`1440px` Light/Dark + `390px` mobile) of BOTH the approved prototype and the live PR route side by side and verify real layout, media, and atmosphere parity.
+  - **Record After Two Failed Descriptions:** When a second written description of a visual bug has not fixed it, send a screen recording with one line saying what to watch. Words lose motion and timing, so the agent keeps fixing the fault it imagines. An agent that cannot play video can read stills pulled from it (`ffmpeg -i bug.mp4 -vf fps=10 still-%03d.png`). Source: [Meng To's Andon build video](https://youtu.be/aSYzO2FGMpU), where trailing shadows survived typed reports and a recording led to the cause.
   - **Clickable Preview on PR 1:** Deploy an isolated preview URL on the very first shell/hero PR (before building PRs 2-8) so the human lead confirms visual direction in 60 seconds, not after a full multi-PR stack finishes review.
 
 ### Failure Mode 8: Prose-Rule Amnesia & Unchecked Parallel Starts
@@ -378,6 +388,7 @@ Running multiple autonomous coding models (Claude, Gemini, Codex) on one repo an
 - **Why It's Dangerous:** Parallelism accelerates per-piece throughput while hiding cross-piece seam bugs until real users hit them.
 - **The Circuit Breaker (Mandatory Post-Fan-Out Cohesion Gate):**
   - Whenever `>= 3` parallel PRs or tasks build parts of a single user journey, schedule an explicit **Cohesion Pass** task that depends on all parallel pieces and verifies end-to-end transitions, shared contracts, and visual/copy consistency before public launch.
+  - **Write the Contract First:** Before parallel builders start, fill in [`templates/CONTRACT.template.md`](./templates/CONTRACT.template.md): the files each part owns and every message between parts. Without it each builder names the same message its own way, both sides pass their own tests, and the parts never connect. Source: [Meng To's Andon build video](https://youtu.be/aSYzO2FGMpU), where one contract file was the only thing seven agents working at once shared.
   - Pair with **Per-Step Rigor Dialing** (`Quick` / `Default` / `Careful`): reserve full adversarial review + live browser end-to-end validation (`Careful`) for nuclear paths (DB, auth, billing, safety, core UI kit) so verification bandwidth stays focused where mistakes hurt most.
 
 ### Failure Mode 11: Plaintext `.env` Secret Exposure & Runaway Task Spend
