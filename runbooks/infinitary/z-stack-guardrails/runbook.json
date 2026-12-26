@@ -3,7 +3,7 @@
   "name": "z-stack Guardrails",
   "description": "Mechanical pre-edit guard (overlaps, held rulings, WIP cap), 1-page spec gate, visual before/after proof on UI changes, read-only prod DB, and human-clicked merges.",
   "author": "z-stack",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "firstmate": "guide.md",
   "firstmateWhen": "before filing or starting coding work, writing a founder card, or handling a merge.",
   "crew": { "file": "crew.md" }
