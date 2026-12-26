@@ -33,7 +33,7 @@ Edit this file first, then the code. A message changed only in code breaks the o
 
 A part that needs something from another writes it here and does not edit the other's files.
 
-| Date | From | Asks | Needs | Answer |
+| Date | From | To | Needs | Answer |
 |---|---|---|---|---|
 
 ## Done
