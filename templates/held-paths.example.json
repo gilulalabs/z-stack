@@ -1,9 +1,23 @@
 {
   "schemaVersion": 1,
   "wipCaps": {
-    "perArea": 3,
+    "perArea": 6,
     "global": 20,
     "ttlHours": 48
+  },
+  "overlapIgnore": [
+    "package-lock.json",
+    "CHANGELOG.md",
+    "docs/INDEX.md",
+    ".generated."
+  ],
+  "releaseLimits": {
+    "mainBranch": "main",
+    "releaseBranch": "release",
+    "maxAheadOfRelease": 40,
+    "holdFile": ".zstack/release.hold",
+    "holdMaxHours": 6,
+    "mainChecks": ["CI"]
   },
   "areaRules": [
     { "area": "marketing", "prefixes": ["apps/marketing/"] },
