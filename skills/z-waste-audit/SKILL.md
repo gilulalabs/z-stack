@@ -1,9 +1,9 @@
 ---
 name: z-waste-audit
-description: Run the 27-Leak Forensic Waste Audit across git worktrees, .git/gc.log, scheduled CI crons, AI code-review filters, context files, local disk hogs, silent flock lock hangs, cross-model bus gaps, loose gate regexes, cap-induced visual drift, WIP explosion, prose-only holds, stale plan mirrors, and unnamed seat branches, then generate a prioritized savings sheet.
+description: Run the 28-Leak Forensic Waste Audit across git worktrees, .git/gc.log, scheduled CI crons, AI code-review filters, context files, local disk hogs, silent flock lock hangs, cross-model bus gaps, loose gate regexes, cap-induced visual drift, WIP explosion, prose-only holds, stale plan mirrors, and unnamed seat branches, then generate a prioritized savings sheet.
 ---
 
-# z-waste-audit: The 27-Leak Forensic Waste Audit
+# z-waste-audit: The 28-Leak Forensic Waste Audit
 
 Expose invisible CI burn, AI review waste, bloated always-loaded context files, stalled git garbage collection, and local machine resource leaks in under 15 minutes.
 
@@ -23,7 +23,7 @@ node ~/.z-stack/scripts/waste-audit.mjs .
 
 Use `--json` to capture a machine-readable baseline before cleanup.
 
-## Step 2: Inspect All 4 Leak Categories (27 Checks)
+## Step 2: Inspect All 4 Leak Categories (28 Checks)
 
 Combine the script scorecard with targeted checks across any systems outside the git repo (cloud crons, Docker, local crontabs, billing invoices):
 
@@ -47,7 +47,7 @@ Combine the script scorecard with targeted checks across any systems outside the
 13. **Worktree pileups & unrotated transcripts:** Check `git worktree list | wc -l` (target `<= 8` standing, `0` `/tmp/wt-*` temp) and inspect `du -sh ~/.claude* ~/.gemini* /tmp/wt-* 2>/dev/null`.
 14. **Orphaned Docker stacks, MCP servers & swap saturation:** Check `docker ps -q | wc -l`, `free -h`, and orphaned headless browser or MCP processes.
 
-### Category D: Codebase, Harness, Fleet & Visual Parity Hygiene (Leaks 15-27)
+### Category D: Codebase, Harness, Fleet & Visual Parity Hygiene (Leaks 15-28)
 15. **Global layout CSS & bundle creep:** Check root layout imports for feature-specific CSS or blocking server queries.
 16. **Always-loaded context bloat:** Keep combined root instruction files (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`) at `<= 40 KB` total. Move mechanical rules down into lints and hooks.
 17. **Silent `flock` lock-file hangs:** Check for stale lock files (`find /tmp /run/user/$(id -u) -maxdepth 2 -name '*.lock' -mmin +60 2>/dev/null`). Ensure every `flock -n` timer wraps its payload in an explicit `timeout --kill-after=30s <limit>` and reports to a dead-man's-switch heartbeat.
@@ -61,6 +61,7 @@ Combine the script scorecard with targeted checks across any systems outside the
 25. **Prose-only holds:** Move every "do not touch X until Y" rule from instruction files into `.zstack/held-paths.json`, where the guard enforces it.
 26. **Stale plan mirrors:** Compare hand-edited plan summaries with `origin/main`, and give every plan a status and every wait a written reason.
 27. **Unnamed seat branches:** Require each agent seat's ID in its branch names (`<provider>/<seat-id>/<topic>`).
+28. **One read per turn:** Group tool calls by request id and count requests with one read-only call (Read, `grep`, `cat`, `ls`, `sed -n`), back to back. Send independent reads in one turn, and tile film frames into one sheet.
 
 ## Step 3: Output a Prioritized Savings Sheet
 

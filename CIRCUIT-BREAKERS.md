@@ -1,4 +1,4 @@
-# z-stack Circuit Breakers & The 27-Leak Forensic Waste Audit
+# z-stack Circuit Breakers & The 28-Leak Forensic Waste Audit
 
 A practical, copy-paste operational playbook for AI-native engineering teams. Use Part 1 to stop multi-agent drag loops in real time, Part 2 to audit and eliminate hidden CI/token/infra leaks today, Parts 3-4 to keep bloat from ever growing back, Part 5 to govern several models on one repo, Part 6 to keep improving, and Part 7 to make every "it passed" mean something.
 
@@ -74,9 +74,9 @@ Classify every PR by blast radius and refuse to let low-risk feedback block high
 
 ---
 
-## Part 2: The 27 Forensic Waste Leaks Checklist
+## Part 2: The 28 Forensic Waste Leaks Checklist
 
-Every leak below was verified in production on a high-velocity multi-agent repo. Run these 27 checks on your own stack in under 30 minutes.
+Every leak below was verified in production on a high-velocity multi-agent repo. Run these 28 checks on your own stack in under 30 minutes.
 
 ### Category A: CI & GitHub Actions Leaks
 
@@ -267,6 +267,11 @@ Every leak below was verified in production on a high-velocity multi-agent repo.
 - **The Leak:** Multiple AI seats opened PRs under the same generic prefix (e.g. `ai/<topic>`). When 40+ PRs sat open, neither the founder nor automated coverage dashboards could tell which live session owned which PR, making stalled PRs look unowned.
 - **How to Detect:** Check open PR branch names for generic prefixes that omit the session/seat identifier.
 - **The Fix:** Require every seat to include its own seat ID in every new branch (`<provider>/<seat-id>/<topic>`), matching its heartbeat ID so coverage dashboards map every PR directly to live session health at `$0` tokens.
+
+#### Leak 28: One Read Per Turn (Single File Reads Sent One at a Time)
+- **The Leak:** In one week of 323,426 model calls, 99.4% of tokens were context sent into the model and 0.6% was output, and 84% of tool-using turns made a single call. Every turn sends the whole session again, so a file read sent alone costs a full context send for one small answer. Do not expect the bill to fall as fast as the tokens: re-sent context was 97% of tokens but 43% of list price.
+- **How to Detect:** Group tool calls by request id and count requests with one read-only call, back to back (Read, `grep`, `cat`, `ls`, `sed -n`). Count it week over week; the count should fall.
+- **The Fix:** Send independent reads in one turn, tile film frames into one sheet, and enforce it with an after-call hint, because the written rule alone did not hold. Sheets can remove at most about 1% of turns, since pictures are opened in few turns; merging back-to-back single reads is the larger share, about 7% of turns by estimate (a hard ceiling of 15.3%).
 
 ---
 

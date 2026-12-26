@@ -179,7 +179,7 @@ Scaling from one coding session to multiple models on one repo and one build hos
 
 ## 6. Cutting Waste While Shipping Faster
 
-Once we stopped stacking prose and ran a full forensic sweep of our repo, CI, crons, and dev box (the **27 Forensic Waste Leaks** in [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md)), the waste we uncovered was staggering:
+Once we stopped stacking prose and ran a full forensic sweep of our repo, CI, crons, and dev box (the **28 Forensic Waste Leaks** in [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md)), the waste we uncovered was staggering:
 
 - **AI Review Filtering:** Our `greptile.json` had zero `ignorePatterns`, paying `$2,347/mo` to run full-context AI reviews on markdown docs, test fixtures, and one-off scripts. Adding path exclusions cut an estimated **`~$1.9K/mo`** in one small PR.
 - **Eliminating Phantom CI VMs:** A 10-minute uptime GitHub Action was booting **`4,320` Ubuntu VMs/month** just to run three `curl` commands, while an hourly check booted **`720` more VMs/month** duplicating a `$0` local systemd timer.
@@ -205,4 +205,4 @@ A well-engineered multi-agent operating system does the exact opposite: **it get
 
 You do not need a 30-person platform team to run like this. You need honest numbers, fail-closed brakes, four anti-drag circuit breakers, and the discipline to delete what no longer earns its line.
 
-Start with [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md) to run the 27-leak audit on your own repo today, and drop [`templates/AGENT-ALIGNMENT.template.md`](./templates/AGENT-ALIGNMENT.template.md) and [`templates/AGENT-LESSONS.template.md`](./templates/AGENT-LESSONS.template.md) straight into your codebase.
+Start with [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md) to run the 28-leak audit on your own repo today, and drop [`templates/AGENT-ALIGNMENT.template.md`](./templates/AGENT-ALIGNMENT.template.md) and [`templates/AGENT-LESSONS.template.md`](./templates/AGENT-LESSONS.template.md) straight into your codebase.
