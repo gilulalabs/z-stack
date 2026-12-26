@@ -1,4 +1,4 @@
-# Contract: <what the parts add up to>
+# Contract: `<what the parts add up to>`
 
 Fill this in before any builder starts. It is the one file parallel agents share (Failure Mode 10 in [`CIRCUIT-BREAKERS.md`](../CIRCUIT-BREAKERS.md)). Pattern from [Meng To's Andon build video](https://youtu.be/aSYzO2FGMpU).
 
