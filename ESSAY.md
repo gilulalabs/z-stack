@@ -27,7 +27,7 @@ Watch what happens over 90 days in any AI-native repo:
 
 Multiply that loop by a fleet of parallel agents and your engineering org mathematically converges toward invisible bureaucracy.
 
-When we audited 14 days of our own logs, four independent measurements exposed the exact same root cause:
+When we audited 14 days of our own logs, five measurements exposed the exact same root cause:
 
 - **39% Founder Chase Rate:** Out of `345` first-hand founder messages over 14 days, `136` (`39%`) were chasing stalled work, correcting repeated mistakes, or restating decisions that had already been made.
 - **121.6 KB of Always-Loaded Prose:** Every single session loaded `121.6 KB` (`~30,000` tokens) of instructions, memory indexes, and status cards before typing a single line of code, re-paid by every subagent and every active worktree.
@@ -146,7 +146,7 @@ Our architecture solves both halves cleanly:
 Instead of burning thousands of tokens per turn letting agents message each other or grep stale docs, every agent shares one filesystem/HTTP bus refreshed by a plain deterministic script at **`$0` LLM tokens**:
 
 - `AGENT-ALIGNMENT.md` - The single contract of active gates, non-overlapping lane ownership, 15-second pre-flight checks, and hard invariants.
-- `AGENT-LESSONS.md` - Cross-agent continual learning. When the founder corrects **one** agent or CI catches a subtle trap, one crisp `[L<n>]` rule is appended once and synced immediately. Every model inherits the fix on its very next turn (`33` active lessons, `0` stale past 14 days).
+- `AGENT-LESSONS.md` - Cross-agent continual learning. When the founder corrects **one** agent or CI catches a subtle trap, one crisp `[L<n>]` rule is appended once and synced immediately. Every model inherits the fix on its very next turn (`0` stale past 14 days).
 - `brief.json`, `alignment.json`, `lessons.json`, `watchdog.json` - Deterministic machine-readable snapshots regenerated in under a second on every PR handoff and on a 15-minute `$0`-token PR watchdog timer (separating real merge conflicts from clean PRs waiting in review).
 - **Zero-Token Deduped Signal Inbox:** Founders constantly share links, papers, and repos across chat sessions, causing agents to re-analyze the same article three times. Canonicalize incoming URLs (strip tracking params, normalize hosts) and match them against a local JSON ledger at `$0` tokens before any LLM ever opens the page.
 - **Zero-Residue Worktrees:** Feature pods build in detached temporary worktrees (`/tmp/wt-<slug>`), push the branch, append a 1-line receipt to `handoffs.md`, run the `$0`-token sync script, and immediately delete the temp worktree (`0` left on disk).
@@ -161,8 +161,8 @@ To stop fresh sessions from hallucinating strategy or spawning duplicate documen
 ### 4. Zero-Token Founder Mission Control
 Raw issue trackers and terminal multiplexers are built for agents, not founders. We put a tiny, zero-dependency local Node HTTP dashboard in front of our `$0`-token JSON bus. On one calm page, the founder sees: end-result roadmap checkboxes, active PRs with head counts and a 2-Strike Drift Radar, quota fuel gauges (`$0` extra usage), local runner utilization, and recent merges.
 
-### 5. Seven Multi-Agent Governance Circuit Breakers (Lessons Learned the Hard Way)
-Scaling from one coding session to multiple models on one repo and one build host introduces seven failure modes that single-agent teams never hit (full playbooks in [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md) Part 5):
+### 5. Eleven Multi-Agent Governance Circuit Breakers (Lessons Learned the Hard Way)
+Scaling from one coding session to multiple models on one repo and one build host introduces eleven failure modes that single-agent teams never hit (full playbooks in [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md) Part 5):
 1. **Git Is Sole Law (Zero Shadow Overrides):** Never let an agent route around a stale git doc by creating an out-of-repo local "override" file. Refresh stale law via a reviewed PR in `origin/main`; keep local dashboards and handoff files strictly read-only telemetry (INPUT).
 2. **Explicit-Namespace-Only Destructive Ops:** On a shared build box, never run `docker image prune -a`, `docker system prune -a`, diff-based `docker rmi`, or broad `rm -rf` - they will sweep away another lane's idle GPU/Playwright base images. Agents may only delete resources carrying their own explicit prefix or tag.
 3. **Stamp Measurement SHA, Not File Write Time:** A cron-refreshed ledger can carry today's timestamp while wrapping weeks-old grades, poisoning every fresh session that boots from it. Always stamp `measured_at_sha` and verify live routes directly against `origin/main`.
@@ -170,12 +170,16 @@ Scaling from one coding session to multiple models on one repo and one build hos
 5. **Adversarial Separation of Powers (`Builder != Reviewer != Lawgiver`):** Never let the same model or session author code, rewrite governance law, and self-approve its own merge. When an orchestrator pushes back on a builder's proposed rule change and escalates to the founder, that friction is the circuit breaker working as designed.
 6. **Artifact-Driven, Model-Agnostic Review Queues (Zero Human Routing):** Never let internal model sockets starve external models' green PRs. Discover ready reviews strictly from verifiable repo/CI state (open PR + green preflight + clean merge tree + missing review stamp) and parse every gate verdict with strict fail-closed grammar.
 7. **Visual Parity & Preview-on-PR-1 Gate (Zero Green-Test Drift):** Unit tests and token lints can all pass with an `A-` design grade while a bolt-on PR looks nothing like the approved prototype. Retire the superseded layout ruling first, split big visual builds vertically into stacked PRs instead of shrinking craft to fit a line cap, compare side-by-side Playwright screenshots against the prototype before review, and deploy a clickable isolated preview on PR 1 before building PRs 2-8.
+8. **Mechanical Pre-Edit Guard + 1-Page Spec Gate:** Check open-PR overlaps, held paths and WIP with a script before the first edit, and write a 1-page spec before any non-trivial feature.
+9. **Blind Clean-Slate Redo:** When a second model redoes a first model's attempt, give it only the requirements, never the failed draft.
+10. **Post-Fan-Out Cohesion Gate:** When three or more parallel pieces make one user journey, verify the whole journey before launch.
+11. **Keychain Zero-Transcript Secrets + Per-Task Spend Cap:** Agents request secrets by name and never read the value, and a runaway task pauses at its cap.
 
 ---
 
 ## 6. Cutting Waste While Shipping Faster
 
-Once we stopped stacking prose and ran a full forensic sweep of our repo, CI, crons, and dev box (the **23 Forensic Waste Leaks** in [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md)), the waste we uncovered was staggering:
+Once we stopped stacking prose and ran a full forensic sweep of our repo, CI, crons, and dev box (the **27 Forensic Waste Leaks** in [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md)), the waste we uncovered was staggering:
 
 - **AI Review Filtering:** Our `greptile.json` had zero `ignorePatterns`, paying `$2,347/mo` to run full-context AI reviews on markdown docs, test fixtures, and one-off scripts. Adding path exclusions cut an estimated **`~$1.9K/mo`** in one small PR.
 - **Eliminating Phantom CI VMs:** A 10-minute uptime GitHub Action was booting **`4,320` Ubuntu VMs/month** just to run three `curl` commands, while an hourly check booted **`720` more VMs/month** duplicating a `$0` local systemd timer.
@@ -201,4 +205,4 @@ A well-engineered multi-agent operating system does the exact opposite: **it get
 
 You do not need a 30-person platform team to run like this. You need honest numbers, fail-closed brakes, four anti-drag circuit breakers, and the discipline to delete what no longer earns its line.
 
-Start with [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md) to run the 23-leak audit on your own repo today, and drop [`templates/AGENT-ALIGNMENT.template.md`](./templates/AGENT-ALIGNMENT.template.md) and [`templates/AGENT-LESSONS.template.md`](./templates/AGENT-LESSONS.template.md) straight into your codebase.
+Start with [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md) to run the 27-leak audit on your own repo today, and drop [`templates/AGENT-ALIGNMENT.template.md`](./templates/AGENT-ALIGNMENT.template.md) and [`templates/AGENT-LESSONS.template.md`](./templates/AGENT-LESSONS.template.md) straight into your codebase.

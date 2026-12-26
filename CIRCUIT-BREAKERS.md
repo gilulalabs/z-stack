@@ -1,6 +1,6 @@
-# z-stack Circuit Breakers & The 23-Leak Forensic Waste Audit
+# z-stack Circuit Breakers & The 27-Leak Forensic Waste Audit
 
-A practical, copy-paste operational playbook for AI-native engineering teams. Use Part 1 to stop multi-agent drag loops in real time, Part 2 to audit and eliminate hidden CI/token/infra leaks today, and Parts 3-4 to keep bloat from ever growing back.
+A practical, copy-paste operational playbook for AI-native engineering teams. Use Part 1 to stop multi-agent drag loops in real time, Part 2 to audit and eliminate hidden CI/token/infra leaks today, Parts 3-4 to keep bloat from ever growing back, Part 5 to govern several models on one repo, and Part 6 to keep improving.
 
 ---
 
@@ -34,6 +34,8 @@ High-rigor multi-agent fleets naturally accumulate dozens of quality brakes and 
   - Security / RLS / auth cold read
   - Human merge approval
 - **Guardrail:** The carry-over check must be computed by a deterministic script reading `origin/main` rules, never self-attested in prose by a coding agent.
+- **Review at the exact version:** A review counts only for the commit it read, and this test-only carry-over is the one exception. A new commit that changes any file outside tests and test config needs a fresh review.
+- **Named reviewer and fallback:** For Nuclear-Tier changes (Circuit Breaker 3), name the reviewer model and one fallback in advance. The fallback is a newer rule with little track record.
 
 ---
 
@@ -43,7 +45,7 @@ Classify every PR by blast radius and refuse to let low-risk feedback block high
 
 | Tier | Scope | Required Verification | Drag Rule |
 |---|---|---|---|
-| **Nuclear Tier** (Strict) | Database migrations, RLS/tenancy, authentication, tokens/secrets, billing/money math, account deletion, life-safety copy | Full CI + throwaway DB migration proof + independent security cold read + strict viewport check down to `320px` (Display Zoom / Large Text) + human approval | Zero shortcuts on nuclear correctness; never merge without clean security verdict |
+| **Nuclear Tier** (Strict) | Database migrations, RLS/tenancy, authentication, tokens/secrets, billing/money math, account deletion, life-safety copy | Full CI + throwaway DB migration proof + independent security cold read + strict viewport check down to `320px` (Display Zoom / Large Text) + human approval | Zero shortcuts on nuclear correctness; never merge without clean security verdict; every production database change gets a [push sheet](./templates/PUSH-SHEET.template.md) |
 | **Fast Tier** (Ship & Fix Forward) | Non-safety spacing, copy polish, cosmetic alignment, non-blocking pixel nudges, theoretical edge-case sweeps | Standard build/lint/unit pass + standard desktop (`1440px`) and mobile (`375px-430px`) check | **Never holds a Nuclear-Tier PR hostage across multiple heads.** Log cosmetic polish as a fast follow-up PR |
 
 ---
@@ -56,12 +58,15 @@ Classify every PR by blast radius and refuse to let low-risk feedback block high
   - Quota routing, cost-cap guards, and burn-cut PRs (e.g., AI review `ignorePatterns`)
   - Disk, worktree, and runner stability fixes
 - **Guardrail:** Infrastructure PRs during a feature freeze must touch zero product routes, zero DB schemas, and carry zero production behavior delta.
+- **Release by the check:** When the release check says go, that is the release. A person stays only for production database pushes and active holds.
+- **Release limits:** New builds wait while `main` is too far ahead of the release branch or a release hold has lasted too long. Our starting limits are 40 merges and 6 hours. Read these numbers from the code host, never from a local clone, which may be stale.
+- **Migration drift check:** Compare the repo's migration list with the list production has applied, read-only, and flag any difference.
 
 ---
 
 ## Part 2: The 27 Forensic Waste Leaks Checklist
 
-Every leak below was verified in production on a high-velocity multi-agent repo. Run these 17 checks on your own stack in under 30 minutes.
+Every leak below was verified in production on a high-velocity multi-agent repo. Run these 27 checks on your own stack in under 30 minutes.
 
 ### Category A: CI & GitHub Actions Leaks
 
@@ -81,7 +86,7 @@ Every leak below was verified in production on a high-velocity multi-agent repo.
 #### Leak 3: Fragmented Guard VMs + Paid Multi-Core Runners While Local Hardware Sits Idle
 - **The Leak:** Spawning `7` separate Ubuntu VMs per commit for 2-second lint/policy scripts, plus paying 4x per-minute billing on `ubuntu-8core` runners while a local 32-core build machine sat at **`~2%` CPU**.
 - **How to Detect:** Count jobs per PR push in `.github/workflows/ci.yml` and check `runs-on:` labels for premium runners.
-- **The Fix:** Consolidate all fast guards (PR size, lints, policy checks) into **1 single job**, and route heavy builds, Playwright, and migration suites onto local self-hosted runner slots (`3` concurrent slots cut our heavy CI from `36 min` full trains down to `~2-5 min` at `$0` extra cloud cost).
+- **The Fix:** Consolidate all fast guards (PR size, lints, policy checks) into **1 single job**, and route heavy builds, Playwright, and migration suites onto local self-hosted runner slots (`3` concurrent slots cut our heavy CI from `36 min` full trains down to `~2-5 min` at `$0` extra cloud cost). Check a machine, GPU or paid tool directly before calling it idle or missing, and say "unknown" if you cannot. When a paid tool sits idle for a week, make one call: use it or stop paying.
 
 #### Leak 4: Hung or Redundant Unsharded Test Suites
 - **The Leak:** Leaving a legacy unsharded `pnpm test` job active alongside a newer sharded test workflow. Ours hung to the **`90-minute` timeout on `18` of `20` runs** (~27 wasted runner hours/month on nightlies alone) even though the sharded suite already passed in `14` minutes.
@@ -235,8 +240,8 @@ Every leak below was verified in production on a high-velocity multi-agent repo.
 
 #### Leak 24: WIP Explosion Beyond Merge-Train Capacity ("Little's Law Tax")
 - **The Leak:** 30 concurrent agent sessions opened over 100 PRs while the merge train could only absorb a fraction per day. PRs sat unmerged for 4 to 6 days, drifting hundreds of commits behind `main`, triggering cascading rebase loops, overlapping edits across 4 PRs in the same package, and burning review quota on stale diffs.
-- **How to Detect:** Run `node scripts/guard-pr.mjs --ttl` to list every open non-draft PR untouched for `>= 48h`, and compare open non-draft PRs per area against a cap of `3`.
-- **The Fix:** Enforce **"Stop Starting, Start Finishing"**: hard per-area WIP caps (`<= 3` active PRs) and a 48h PR TTL drain rule enforced mechanically by `scripts/guard-pr.mjs` (always allowing `--drain` / `--pr <N>` to finish existing work while blocking new starts in backed-up areas).
+- **How to Detect:** Run `node scripts/guard-pr.mjs --ttl` to list every open non-draft PR untouched for `>= 48h`, list the open PRs that edit the same files, and compare open non-draft PRs per area against a backstop of `6`.
+- **The Fix:** Enforce **"Stop Starting, Start Finishing"**: a build waits on file overlap, with a per-area backstop of `6` active PRs (configurable) and a 48h PR TTL drain rule. Failure Mode 8 gives the overlap rule and what `scripts/guard-pr.mjs` enforces (it always allows `--drain` / `--pr <N>` to finish existing work).
 
 #### Leak 25: Prose-Only Holds That Models Forget Under Context Load
 - **The Leak:** A founder decision parked a Phase-2 feature area as Draft until Phase 1 cleared, written clearly in a canonical markdown doc. Two days later, a fresh coding session with a crowded context window missed the paragraph and proposed building that exact parked feature while also colliding with four open PRs in the same directory.
@@ -246,7 +251,7 @@ Every leak below was verified in production on a high-velocity multi-agent repo.
 #### Leak 26: Stale Hand-Edited Plan Mirrors & Unindexed Plan Sprawl
 - **The Leak:** Hundreds of dated markdown plan files accumulated in an ops folder alongside a hand-edited "active plan" dashboard that drifted 18+ hours behind live git state. Every new session spent tokens reconstructing status from stale notes and missed which items were actually waiting on a single human approval.
 - **How to Detect:** Check the age of your hand-edited plan summary against live `origin/main`, and count plan files that lack an explicit `ACTIVE | SHIPPED | ARCHIVED` lifecycle status.
-- **The Fix:** Compute live numbers deterministically into an auto-rewritten top block on a `$0` timer (recording when hand-written prose last changed), require one 1-page Spec (`templates/FEATURE-SPEC-TEMPLATE.md`) linked on the issue tracker before code, and record explicit `blocks` relations so sequenced work never poses as an unowned gap.
+- **The Fix:** Compute live numbers deterministically into an auto-rewritten top block on a `$0` timer (recording when hand-written prose last changed), require one 1-page Spec (`templates/FEATURE-SPEC-TEMPLATE.md`) linked on the issue tracker before code, and record explicit `blocks` relations so sequenced work never poses as an unowned gap. Give every wait a written reason: waiting work stays where it is and names what it waits for. Recheck waits whenever a limit changes, and start or escalate any urgent item that has waited more than 24 hours.
 
 #### Leak 27: Unnamed Multi-Seat Branches (Invisible Ownership)
 - **The Leak:** Multiple AI seats opened PRs under the same generic prefix (e.g. `ai/<topic>`). When 40+ PRs sat open, neither the founder nor automated coverage dashboards could tell which live session owned which PR, making stalled PRs look unowned.
@@ -259,7 +264,7 @@ Every leak below was verified in production on a high-velocity multi-agent repo.
 
 Prevent sediment from ever accumulating again with two simple laws:
 
-1. **Replace, Never Stack:** Every PR that introduces a new check, workflow, or script MUST explicitly name and delete any older check, workflow, or prose rule it supersedes.
+1. **Replace, Never Stack:** Every PR that introduces a new check, workflow, or script MUST explicitly name and delete any older check, workflow, or prose rule it supersedes. Before turning off an old job, list what it feeds and move that first.
 2. **Monday 15-Minute Sweep:** Every Monday morning, inspect five live numbers:
    - Top 5 GitHub Actions workflows by weekly run count
    - Month-to-date AI review, build-minute, and cloud spend (confirm `$0` API extra usage)
@@ -267,6 +272,8 @@ Prevent sediment from ever accumulating again with two simple laws:
    - Dev box disk `%`, active worktree count, and `0` temp worktrees
    - Always-loaded instruction byte count and stale lessons (`> 14d`)
    - **Mandatory Quota:** Delete at least **one** dead script, workflow, branch batch, or superseded prose rule every Monday.
+
+In the same sweep, check each paid tool, machine and GPU directly. Say "unknown" for one you could not check. For one that sat idle all week, decide: use it or stop paying.
 
 ---
 
@@ -314,6 +321,7 @@ Running multiple autonomous coding models (Claude, Gemini, Codex) on one repo an
 - **The Circuit Breaker (Stamp Measurement SHA, Not Write Time):**
   - Every generated status artifact must record `measured_at_sha` alongside current `origin/main` and automatically banner itself `STALE` once `origin/main` advances past a threshold.
   - Always verify live code directly against `origin/main` before declaring any route missing or unbuilt.
+  - The same holds for a file, machine, GPU or paid tool: check it directly or say "unknown". "Not found" never means "out of scope".
 
 ### Failure Mode 4: Uncapped Producer Speed Without Backpressure
 - **How It Happens:** Parallel coding pods open PRs and prototypes 5x faster than the security-gated verification and merge train can drain them. Open PR counts pile past 50-80+, merge conflicts compound, and fast producers drift into Phase-2/nice-to-have work while core launch PRs wait days in queue.
@@ -321,6 +329,8 @@ Running multiple autonomous coding models (Claude, Gemini, Codex) on one repo an
 - **The Circuit Breaker (Hard WIP Caps & Queue-Drain Freezes):**
   - Enforce explicit per-pod WIP caps and a hard **PR-Creation Freeze** whenever the ready review queue backs up (permitting only CI/conflict cures on open PRs until the queue drains).
   - Track **queue age and merged user outcomes**, never raw PRs opened or lines written.
+  - **Stop the line on a red `main`:** Builds keep starting, but only the repair merges until `main` passes again, and the repair starts first.
+  - **Watch the distance to release:** New builds wait while `main` runs far ahead of release (Circuit Breaker 4).
 
 ### Failure Mode 5: Single-Seat Collapse (Removing Adversarial Checks)
 - **How It Happens:** To "move faster", a team lets the same model/session author the code, update the rules file, and self-approve its own merge.
@@ -328,6 +338,7 @@ Running multiple autonomous coding models (Claude, Gemini, Codex) on one repo an
 - **The Circuit Breaker (Adversarial Separation of Powers):**
   - Enforce **Builder != Reviewer != Lawgiver** across distinct models/sessions: one seat builds, an independent cold-read seat reviews nuclear paths (auth, RLS, billing, migrations, safety copy), and a separate orchestrator enforces repo law and escalates governance clashes to the human lead.
   - When the orchestrator pushes back on a builder's proposed rule change and escalates to the founder, **that friction is the circuit breaker working as designed.**
+  - The review counts only for the commit it read, with Circuit Breaker 2's test-only carry-over as the one exception. Name the nuclear-path reviewer model and its fallback in advance.
 
 ### Failure Mode 6: Cross-Model Bus Asymmetry (The Founder-as-Router Trap)
 - **How It Happens:** Model A's internal workers trigger reviewers over a native socket/mailbox while Model B's workers post to a shared markdown handoff log. Clean, preflight-passing PRs from Model B sit silently unreviewed until the human copies status between terminals.
@@ -348,7 +359,9 @@ Running multiple autonomous coding models (Claude, Gemini, Codex) on one repo an
 - **How It Happens:** Teams accumulate dozens of prose rules across `AGENTS.md`, skills, and design docs ("don't touch Phase 2", "don't overlap open PRs", "cap WIP", "write a spec first"). Under high concurrency, agents skip or forget the prose and launch colliding PRs in already backed-up areas while real user-funnel validation sits untouched.
 - **Why It's Dangerous:** Prose rules consume context tokens on every turn yet still fail silently right when concurrency is highest.
 - **The Circuit Breaker (2-Second Mechanical Pre-Edit Guard + 1-Page Spec Gate):**
-  - Run `node scripts/guard-pr.mjs --files <paths>` before any edit: mechanically blocks on open-PR file overlaps, active held-path rulings (`.zstack/held-paths.json`), and per-area WIP caps (`<= 3` active PRs) while always permitting `--drain` / `--pr <N>` fixes.
+  - Run `node scripts/guard-pr.mjs --files <paths>` before any edit: mechanically blocks on open-PR file overlaps, active held-path rulings (`.zstack/held-paths.json`), and per-area WIP caps while always permitting `--drain` / `--pr <N>` fixes.
+  - **Wait on file overlap, not a small area cap:** A build waits only for an open PR that edits the same file. Generated and index files are exempt, and a renamed file counts under both names. Keep `6` active PRs per area as the backstop (`wipCaps.perArea`).
+  - **What the bundled guard does in `v0.5.0`:** It defaults to `3` per area, so set `wipCaps.perArea` to `6`. It has no exempt-file list, does not match a rename's old name, and checks neither a red `main` nor release limits. Apply those by hand.
   - Require a 1-page Spec (`templates/FEATURE-SPEC-TEMPLATE.md`) naming the target user-funnel metric, approved visual target, non-goals, 3-5 acceptance criteria, and pivot/kill signal before writing code for any non-trivial feature.
   - Surface real-user funnel metrics (activation, Day-7 retention, paid conversion, production errors) above PR counts so engineering output stays anchored to user outcomes.
 

@@ -51,7 +51,7 @@ Before adding ANY new doc, memory note, CI gate, or workflow rule, answer two qu
 - Release freezes pause **product features** only.
 - CI acceleration, self-hosted runner fixes, cost/burn cuts (like AI review `ignorePatterns`), and disk/worktree stability PRs remain unblocked in parallel, provided they touch zero product routes, zero DB schemas, and carry zero production behavior delta.
 
-## The 7 Multi-Agent Governance Circuit Breakers (Shared Repo & Shared Host)
+## The 11 Multi-Agent Governance Circuit Breakers (Shared Repo & Shared Host)
 1. **Git Is Sole Law (Zero Shadow Overrides):** Never create an out-of-repo local file claiming to outrank `AGENTS.md`, `CLAUDE.md`, or repo rulings. Dashboards and ops files are telemetry/INPUT only; refresh stale law via a PR in git.
 2. **Explicit-Namespace-Only Destructive Ops:** Never run `docker image prune -a`, `docker system prune -a`, diff-based `docker rmi`, or broad `rm -rf` on a shared host. Only delete explicitly tagged resources owned by your lane.
 3. **Stamp Measurement SHA, Not Write Time:** Never trust a cron-refreshed ledger's file timestamp; always verify `measured_at_sha` and actual `origin/main` code before claiming anything is missing.
@@ -59,6 +59,10 @@ Before adding ANY new doc, memory note, CI gate, or workflow rule, answer two qu
 5. **Adversarial Separation of Powers (`Builder != Reviewer != Lawgiver`):** Never let one session write code, rewrite governance law, and approve its own merge.
 6. **Artifact-Driven, Model-Agnostic Review Queue:** Discover ready PRs strictly from verifiable repo/CI artifacts (green preflight + clean merge tree + missing review stamp at head), never vendor-specific chat sockets, and parse all verdicts fail-closed.
 7. **Visual Parity & Preview-on-PR-1 Gate:** Retire superseded layout rulings before coding; split visual redesigns vertically instead of shrinking craft to fit a PR cap; require side-by-side prototype vs. PR Playwright screenshots before review; deploy a clickable isolated preview on PR 1 before building PRs 2-8.
+8. **Mechanical Pre-Edit Guard + 1-Page Spec Gate:** Run `scripts/guard-pr.mjs` before the first edit and write a 1-page spec before any non-trivial feature.
+9. **Blind Clean-Slate Redo:** Give a second model only the requirements, never the first model's failed attempt.
+10. **Post-Fan-Out Cohesion Gate:** When `>= 3` parallel pieces make one user journey, verify the whole journey before launch.
+11. **Zero-Transcript Secrets + Per-Task Spend Cap:** Agents request secrets by name without reading values, and a runaway task pauses at its cap.
 
 ## Output Format
 
