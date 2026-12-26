@@ -1,9 +1,9 @@
 {
   "id": "card-context-line",
   "name": "Card Context Line",
-  "description": "Every founder card ends with two plain lines: where it fits (area, goal, step, what it unblocks) and its context (project, model, what it touched, open-PR overlap).",
+  "description": "Founder cards open with an attention tag and clear options, and end with two plain lines: where it fits (area, number, goal, step, what it unblocks) and its context (project, exact model and effort, what it touched, open-PR overlap).",
   "author": "z-stack",
-  "version": "1.1.0",
+  "version": "1.4.0",
   "firstmate": "guide.md",
   "firstmateWhen": "before writing or forwarding any card for the founder.",
   "crew": { "file": "crew.md" }

@@ -51,7 +51,7 @@ Great agent toolkits solve different layers of the engineering stack. **`z-stack
 |---|---|---|---|
 | **Primary Layer** | Single-agent startup shipping pipeline | Engineering craft & fearless subagent rigor | Multi-model, multi-lane fleet operations & anti-drag OS |
 | **Core Problem Solved** | Turning one coding agent into a full founder-grade product team | Eliminating AI slop via high-craft standards, paved roads, and deep verification | Preventing process bloat, branch/worktree collisions, silent memory truncation, and runaway cloud/API burn across parallel agents |
-| **Signature Primitives** | `/office-hours`, `/review`, `/qa`, `/gstack-ship` | `/poteto-mode`, anti-slop craft rules, strict subagent review loops | **50-Commit Boundary Test**, **4 Anti-Drag + 11 Governance Circuit Breakers**, **23-Leak Waste Audit**, **3:00 AM Nightly Inefficiency Loop**, **Keychain Zero-Transcript Secrets**, **`$0`-Token Truth Bus & PR Watchdog**, **7-Rung Enforcement Ladder** |
+| **Signature Primitives** | `/office-hours`, `/review`, `/qa`, `/gstack-ship` | `/poteto-mode`, anti-slop craft rules, strict subagent review loops | **50-Commit Boundary Test**, **4 Anti-Drag + 11 Governance Circuit Breakers**, **27-Leak Waste Audit**, **3:00 AM Nightly Inefficiency Loop**, **Keychain Zero-Transcript Secrets**, **`$0`-Token Truth Bus & PR Watchdog**, **7-Rung Enforcement Ladder** |
 | **Multi-Model Coordination** | Single-harness workflow focus | Single-session / subagent craft focus | Zero-collision lanes across **Claude Code + Antigravity/Gemini + Codex** via `AGENT-ALIGNMENT.md`, `AGENT-LESSONS.md`, and `handoffs.md` |
 | **Cost & Infra Hygiene** | Out of scope | Out of scope | Hard `$0` API extra-usage caps, filtered AI review configs, local runner routing, `.git/gc.log` & worktree hygiene, `<= 40 KB` context byte ratchets |
 | **How They Stack Together** | Use `gstack` to shape, QA, and ship a feature cleanly | Use `pstack` so every diff meets high-craft engineering standards | Use `z-stack` to coordinate 4-6 parallel lanes across models, kill multi-head drag loops, and audit weekly user share & spend |
@@ -161,7 +161,7 @@ Every part replaces prose with something that runs, and every part reports a rea
 
 ## Real Verified Receipts (Measured in Production)
 
-No synthetic benchmarks and no extrapolated numbers. Every figure below was measured directly on our live engineering repo, CI workflows, and local build infrastructure:
+No synthetic benchmarks. The figures below come from our live engineering repo, CI workflows, and local build infrastructure. Figures marked **projected** or **target** are estimates or goals, not measured results:
 
 | Metric | Before z-stack Audit | Verified Live State / After Action |
 |---|---|---|
@@ -186,7 +186,7 @@ Install into Claude Code, Google Antigravity, Gemini CLI, or Codex with [`./inst
 | Skill | Purpose |
 |---|---|
 | [`z-boundary-test`](./skills/z-boundary-test/SKILL.md) | Run the 50-Commit Boundary Test (`USER / ENABLER / PROCESS`), diagnose process drift (`< 60% USER`), and trigger the Kill-the-Drag circuit breaker. |
-| [`z-waste-audit`](./skills/z-waste-audit/SKILL.md) | Run the 23-Leak Forensic Waste Audit (worktrees, `.git/gc.log`, scheduled CI crons, AI review filters, bloated context docs, disk hogs, silent `flock` hangs, cross-model bus gaps, loose gate regexes, cap-induced visual collapse, zombie legacy rulings) and generate a prioritized savings sheet. |
+| [`z-waste-audit`](./skills/z-waste-audit/SKILL.md) | Run the 27-Leak Forensic Waste Audit (worktrees, `.git/gc.log`, scheduled CI crons, AI review filters, bloated context docs, disk hogs, silent `flock` hangs, cross-model bus gaps, loose gate regexes, cap-induced visual collapse, zombie legacy rulings, WIP explosion, prose-only holds, stale plan mirrors, unnamed seat branches) and generate a prioritized savings sheet. |
 | [`z-circuit-breakers`](./skills/z-circuit-breakers/SKILL.md) | Apply the 4 Anti-Drag Circuit Breakers and 7-Rung Enforcement Ladder before approving any new doc, CI gate, workflow rule, or multi-head PR iteration. |
 | [`z-fleet-align`](./skills/z-fleet-align/SKILL.md) | Set up and operate a zero-collision multi-model fleet (Claude + Antigravity/Gemini + Codex) over a `$0`-token deterministic truth bus. |
 | [`z-lesson-capture`](./skills/z-lesson-capture/SKILL.md) | Maintain a cross-agent continual-learning ledger (`[L<n>]`) with mandatory retirement criteria so prose shrinks whenever root causes are promoted to code checks. |
@@ -210,6 +210,7 @@ Install into Claude Code, Google Antigravity, Gemini CLI, or Codex with [`./inst
 - [`ESSAY.md`](./ESSAY.md) - **Flagship Essay:** *"How One Founder Runs a Multi-Agent Engineering Org Without Drowning in Process Bloat"* (the 50-commit Boundary Test, the 4 Anti-Drag Circuit Breakers, the Inverse Trust Pyramid, and cutting waste while shipping faster).
 - [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md) - **Practical Playbook:** Full operational specs for the 4 Anti-Drag Circuit Breakers, the complete **27 Forensic Waste Leaks Checklist**, **Part 5: Eleven Multi-Agent Failure Modes & Governance Circuit Breakers** (Shadow Law Bypass, Shared-Host Collateral Damage, Stale-Cache Poisoning, Producer Backpressure, Adversarial Separation of Powers, Cross-Model Bus Asymmetry, Green-Tests Visual Drift, Mechanical Pre-Edit Guard + 1-Page Spec Gate, Blind Clean-Slate Redo, Post-Fan-Out Cohesion Gate, and Keychain Zero-Transcript Secrets + Per-Task Spend Cap), and **Part 6: Continuous Self-Improvement Loops & Modular Runbooks** (3:00 AM Nightly Inefficiency Loop, Unplanned-Bug Auto-Triage, Toggleable Runbooks).
 - [`templates/FEATURE-SPEC-TEMPLATE.md`](./templates/FEATURE-SPEC-TEMPLATE.md) - 1-page Spec + Prototype + Acceptance Criteria + Pivot Signal gate required before non-trivial builds.
+- [`templates/PUSH-SHEET.template.md`](./templates/PUSH-SHEET.template.md) - Copy-paste sheet for a production database change a person runs by hand: migration, order, dry run, check and undo.
 - [`templates/held-paths.example.json`](./templates/held-paths.example.json) - Copy-paste held-path rulings, area rules, and WIP/TTL caps config for `scripts/guard-pr.mjs`.
 - [`templates/rule-command/`](./templates/rule-command/README.md) - Rule command template for agents sharing one model: the contract, example rules and model (a house's pipes, ducts and cables), and the brief to paste for each agent, for `scripts/rule-command.mjs`.
 - [`runbooks/infinitary/`](./runbooks/infinitary/) - Plug-and-play founder runbooks (`z-stack-guardrails`, `card-context-line`, `fleet-bridge`) for pairing Infinitary with multi-agent CLI fleets (`herdr`).
@@ -243,7 +244,7 @@ You can adopt z-stack piecemeal or install all 7 skills at once:
    ```bash
    node scripts/waste-audit.mjs .
    ```
-   Walk through the full 23 checks in [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md) this afternoon. Most teams reclaim hundreds of dollars a month and dozens of gigabytes on day one.
+   Walk through the full 27 checks in [`CIRCUIT-BREAKERS.md`](./CIRCUIT-BREAKERS.md) this afternoon. Most teams reclaim hundreds of dollars a month and dozens of gigabytes on day one.
 
 ---
 
