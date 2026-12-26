@@ -40,7 +40,7 @@ Before adding ANY new doc, memory note, CI gate, or workflow rule, answer two qu
   git diff --name-only <approved-sha>..<new-head-sha> -- \
     ':!*.test.*' ':!*.spec.*' ':!**/tests/**' ':!**/__tests__/**' ':!playwright*' ':!vitest*'
   ```
-- **Action:** When the command prints **zero lines**, all prior approvals carry over automatically (code review, design stills, security cold read, human merge approval). Run one fast CI pass and merge.
+- **Action:** When the command prints **zero lines**, all prior approvals carry over automatically (code review, design stills, security cold read, human merge approval). Run one fast CI pass and merge. A commit that deletes, skips or loosens a test or check is the exception: it carries nothing over.
 
 ### Circuit Breaker 3: Strict Two-Tier Gates (Nuclear vs Fast)
 - **Nuclear Tier (Zero Shortcuts):** DB migrations, RLS/tenancy, auth, tokens/secrets, billing/money math, account deletion, life-safety copy. Requires full CI + throwaway DB proof + independent security read + strict `320px` viewport check + human approval.

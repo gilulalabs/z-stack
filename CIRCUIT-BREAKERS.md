@@ -1,6 +1,6 @@
 # z-stack Circuit Breakers & The 27-Leak Forensic Waste Audit
 
-A practical, copy-paste operational playbook for AI-native engineering teams. Use Part 1 to stop multi-agent drag loops in real time, Part 2 to audit and eliminate hidden CI/token/infra leaks today, Parts 3-4 to keep bloat from ever growing back, Part 5 to govern several models on one repo, and Part 6 to keep improving.
+A practical, copy-paste operational playbook for AI-native engineering teams. Use Part 1 to stop multi-agent drag loops in real time, Part 2 to audit and eliminate hidden CI/token/infra leaks today, Parts 3-4 to keep bloat from ever growing back, Part 5 to govern several models on one repo, Part 6 to keep improving, and Part 7 to make every "it passed" mean something.
 
 ---
 
@@ -33,6 +33,7 @@ High-rigor multi-agent fleets naturally accumulate dozens of quality brakes and 
   - Design grade & real-app visual stills
   - Security / RLS / auth cold read
   - Human merge approval
+- **Never for a weakened test:** A commit that deletes, skips or loosens a test or check carries nothing over, even when no application file changed (Part 7, rule 1).
 - **Guardrail:** The carry-over check must be computed by a deterministic script reading `origin/main` rules, never self-attested in prose by a coding agent.
 - **Review at the exact version:** A review counts only for the commit it read, and this test-only carry-over is the one exception. A new commit that changes any file outside tests and test config needs a fresh review.
 - **Named reviewer and fallback:** For Nuclear-Tier changes (Circuit Breaker 3), name the reviewer model and one fallback in advance. The fallback is a newer rule with little track record.
@@ -395,3 +396,49 @@ Beyond static checks, high-velocity fleets stay sharp with three lightweight ope
 1. **The 3:00 AM Nightly Inefficiency Loop:** Run an automated daily audit over the past 24 hours across all active projects and lanes to surface: (a) what slowed the founder down, (b) which tasks or retries burned wasted tokens, and (c) concrete mechanical fixes to propose in the morning inbox. Replaces manual founder `/sweep` chases.
 2. **Unplanned-Bug Auto-Triage:** When a worker discovers an unrelated bug mid-task, it MUST neither scope-creep its current PR nor drop the bug on the floor. Important bugs auto-file a separate reproduced task; low-priority nits go straight to the backlog.
 3. **Toggleable Modular Runbooks:** Package recurring engineering behaviors (before/after visual proof, a 7-dimension risk radar, pre-edit guard, careful rigor, batch PRs) as modular on/off runbooks so any harness (Claude Code, Antigravity, Infinitary, Codex) can toggle them per project without editing monolithic prompt files. The risk radar rates each change low, medium or high on seven dimensions: blast radius, behavior, undo, evidence, sensitivity, novelty and dependencies.
+
+---
+
+## Part 7: Proof Rules
+
+Nine rules that stop a green result, a picture or an "all clear" from meaning less than it says. Each names where it came from.
+
+### 1. Refuse weakened tests
+- **Rule:** A change that deletes, skips or loosens a test or check waits for a person's explicit yes. Read the diff, not the file names: skips, `.only`, lint or type suppressions, fewer assertions, raised limits, edited allowlists, snapshots or test data, and narrowed lists a check reads as its bar. Fail closed when the check cannot tell what runs.
+- **Source:** Our production repo, December 2026. A merge check that read only file names passed one change that narrowed a list a test walked, and another that raised a ceiling in a live-site check.
+
+### 2. Prove the test ran, on the right version
+- **Rule:** Before you trust a pass, confirm the tests you mean actually ran, on the commit you mean. Seeing a new test fail first is not enough if the later pass came from another checkout or from an empty file list.
+- **How:** the [`z-proof-checks`](./skills/z-proof-checks/SKILL.md) skill.
+- **Source:** Our agent fleet, October to November 2026: tests once ran on the previous pull request's code, and a missing install once hid every test in a file.
+
+### 3. Take screenshots that prove what they claim
+- **Rule:** A picture counts only when it could have shown the fault: the right state, theme and width, with fixed elements visible, opened and looked at.
+- **How:** the [`z-screenshot-proof`](./skills/z-screenshot-proof/SKILL.md) skill.
+- **Source:** Our screenshot runs, October to November 2026: "dark" pictures came back light, and a "before" picture showed the "after".
+
+### 4. Remove test data completely
+- **Rule:** Every seed has an undo, and every undo ends with a leftover count that must print `0`.
+- **How:** the [`z-seed-undo-sql`](./skills/z-seed-undo-sql/SKILL.md) skill.
+- **Source:** Our shared local databases, October to November 2026: a dry run committed test rows, and an audit row stayed behind after an undo.
+
+### 5. No all-clear without the read that showed it
+- **Rule:** Anyone who writes "done", "connected", "unknown" or "zero impact" names the read that showed it. When a standing rule has no tool behind it, tell the founder the same day. This widens Failure Mode 3's "check it or say unknown" to every claim.
+- **Source:** A December 2026 root-cause review: a "connected: yes" that nobody had verified was acted on.
+
+### 6. Check work against earlier calls
+- **Rule:** Before you ask the founder a question or show them work, find what they already decided, name it, and never narrow it quietly. Turn a call that gets missed again into a script that fails on it.
+- **How:** the [`z-before-asking`](./skills/z-before-asking/SKILL.md) skill.
+- **Source:** Our design work, December 2026: drawings followed one prototype as if it were the whole rule and missed a dozen standing design decisions.
+
+### 7. An outside warning opens a repair, not a red main
+- **Rule:** A new advisory about a package you already use should not fail the next unrelated push. Fail `main` on a high or critical warning only when that push changed a package file; have a scheduled job open one repair issue per new warning; and keep the release blocked until each warning is fixed or ignored with a reason and an expiry date.
+- **Source:** Our production repo, December 2026: a newly published warning failed `main` whatever the next push changed.
+
+### 8. Do not pay for the same check twice
+- **Rule:** When the merge queue already passed a check on the exact commit that lands on `main`, reuse that pass and its report. A different commit, a failed lookup or no passing run means run it again.
+- **Source:** Our CI bill, December 2026: the same end-to-end walk ran in the queue and again on `main`, on a paid runner.
+
+### 9. Wait with a deadline
+- **Rule:** Agents wait with one command that takes the thing to watch and an end time, always stops by then, and prints what it last saw. No `sleep`-and-recheck loops. Give "it happened", "time ran out" and "it failed" different exit codes, and cut each check off at the deadline so one hung check cannot outlive it. Leak 17 shows what an unbounded wait costs.
+- **Source:** Our agent fleet, December 2026: agents kept writing their own recheck loops to wait on reviews, checks and locks.
