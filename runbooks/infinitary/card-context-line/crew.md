@@ -3,10 +3,10 @@
 Founders read cards fast and need to know, without opening logs, what they are deciding, where the work fits and whether it can collide with other open PRs.
 
 ## Attention tag
-Start the title of every decision card and note with the attention it needs from the founder. Judge by the founder's minutes, not the size of the work, and take the longer when torn. Merge cards carry no tag.
+Start the title of every decision card and note with the attention it needs from the founder. Judge by what the card asks of the founder, not the size of the work, and take the later one in this list when torn. Merge cards carry no tag.
 - `Quick`: one click or one sentence in under a minute, without reading code; at most one required question.
-- `Review`: finished work or an answer to look at, 2 to 10 minutes.
-- `Grill`: a conversation or product call, 10 minutes or more, which the founder batches.
+- `Review`: finished work or an answer to look at.
+- `Grill`: a conversation or product call, which the founder batches.
 
 ## Decision cards
 1. **Why:** at most 2 plain-English sentences on what is happening and why it matters.
