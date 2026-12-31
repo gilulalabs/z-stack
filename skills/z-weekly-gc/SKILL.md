@@ -37,7 +37,7 @@ node scripts/boundary-test.mjs /tmp/gc-main --count=50
 node scripts/waste-audit.mjs /tmp/gc-main
 ```
 
-If a GitHub call in the readings script is refused because the shared rate count is under a floor, wait for the reset time the refusal names and read again; record the wait, never a failed reading.
+If a GitHub call in the readings script is refused because the shared rate count is under a floor, wait for the reset time the refusal names and read again; record the wait, never a failed reading. A readings script that does this wait itself can sleep for up to 65 minutes, so give each of its commands (the reading and the real-work check) a time limit over 65 minutes, or run it in the background and read its output when it ends; a shell's default limit of a few minutes would cut it off mid-wait.
 
 And check the operational hygiene signals:
 - **Top 5 CI workflows by weekly run count:** `gh run list --limit 100 --json workflowName,conclusion,createdAt`
