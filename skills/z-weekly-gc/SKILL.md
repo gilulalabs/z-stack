@@ -15,6 +15,15 @@ Execute these steps in order every Monday.
 
 ### Step 1: Read the Three Targets, Last Week's Numbers, and Repo Health
 
+**Read the default branch as it is on the host, never a standing local checkout.** A long-lived clone drifts: it can sit on an old feature branch with a local `main` months behind, so its commit log, greps and audits describe code that no longer exists. Fetch first and read from a throwaway detached worktree at `origin/main` (or the project's up-to-date checkout of it), and remove the worktree when the run ends:
+
+```bash
+git -C <project-clone> fetch origin main
+git -C <project-clone> worktree add --detach /tmp/gc-main origin/main
+# ... run every Step 1 and Step 3 read inside /tmp/gc-main ...
+git -C <project-clone> worktree remove /tmp/gc-main
+```
+
 Run the project's own readings script and read its removal list alongside last week's recorded numbers:
 
 1. **Unused code:** lines remaining on the approved removal list (target: `0`).
@@ -24,9 +33,11 @@ Run the project's own readings script and read its removal list alongside last w
 Also run the two bundled `$0`-token CLI tools (or `~/.z-stack/scripts/*` if installed globally via `./install.sh`):
 
 ```bash
-node scripts/boundary-test.mjs . --count=50
-node scripts/waste-audit.mjs .
+node scripts/boundary-test.mjs /tmp/gc-main --count=50
+node scripts/waste-audit.mjs /tmp/gc-main
 ```
+
+If a GitHub call in the readings script is refused because the shared rate count is under a floor, wait for the reset time the refusal names and read again; record the wait, never a failed reading. A readings script that does this wait itself can sleep for up to 65 minutes, so give each of its commands (the reading and the real-work check) a time limit over 65 minutes, or run it in the background and read its output when it ends; a shell's default limit of a few minutes would cut it off mid-wait.
 
 And check the operational hygiene signals:
 - **Top 5 CI workflows by weekly run count:** `gh run list --limit 100 --json workflowName,conclusion,createdAt`
@@ -37,14 +48,26 @@ And check the operational hygiene signals:
 
 ### Step 2: Count Last Week's Tasks and Answers in One Query, and Check Predictions
 
-- Run **1 query** against the task record to count last week's tasks and human answers or corrections (avoid multi-call log trawls, which waste tokens and drift).
+- Run **1 query** against the task record to count last week's tasks and human answers or corrections (avoid multi-call log trawls, which waste tokens and drift). Read the answers where the record keeps them, not from paged conversation output. On Infinitary, `infinitary-task-axi sql` reads three views in one query: `v_tasks_v1` (tasks, `created_at` in epoch milliseconds), `v_captain_messages_v1` (the human's own written messages and replies, `at`) and `v_cards_v1` (cards, `resolved_at` and the `chosen_action` the human clicked):
+
+```bash
+SINCE=$(( ($(date +%s) - 7*86400) * 1000 ))
+infinitary-task-axi sql --query "select
+  (select count(*) from v_tasks_v1 where created_at >= $SINCE) as tasks_created,
+  (select count(*) from v_captain_messages_v1 where at >= $SINCE) as human_messages,
+  (select count(*) from v_cards_v1 where resolved_at >= $SINCE and chosen_action is not null
+     and chosen_action not in ('close', 'closed') and chosen_action not like 'script:%'
+     and chosen_action not like 'This %') as cards_answered"
+```
+
+  The filter leaves out cards closed by the crew, settled by a script or expired, which no human answered. The record stops a query after 2 seconds; if it refuses this one, run its three counts as three one-line queries and say so.
 - Check every written prediction from last Monday's summary against what actually happened this week (hit, miss, or still in flight). Without checking predictions, ineffective changes repeat every week.
 
 ### Step 3: Check Approved Removals and Take the Next Clear One
 
 - Check that already-started removals on the project's approved removal list are moving.
 - Take the next approved removal that has **no open task** — **1 change (PR) per removal**.
-- **Search again the same day:** before deleting any file or symbol, search the current default branch (imports, names, routes, scheduled jobs, tests, workflows) to confirm nothing uses each piece. Lists go stale; if something now uses a piece, keep it and report why.
+- **Search again the same day:** before deleting any file or symbol, search the current default branch as fetched from the host (`git grep <name> origin/main` or the Step 1 worktree; imports, names, routes, scheduled jobs, tests, workflows) to confirm nothing uses each piece. Lists go stale; if something now uses a piece, keep it and report why.
 - **Pass over blocked removals:** if a removal must wait (failing gate, prerequisite PR not yet merged, open-PR overlap, or an entry marked "never remove"), skip it, record the exact reason it waited, and move to the next clear row.
 - **Destructive-command confirmation:** always confirm destructive commands (`git branch -D`, `git push --delete`, deleting files, or pruning volumes) with a human before running them. **An approved removal list counts as that confirmation for its listed rows only** — never for unlisted files, excluded entries, or unrelated deletions.
 
